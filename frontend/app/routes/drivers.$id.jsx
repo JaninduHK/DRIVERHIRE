@@ -136,13 +136,20 @@ export function meta({ data, location }) {
   const bits = [];
   if (driver.experienceYears) bits.push(t('meta.driver.experience', { count: Math.round(driver.experienceYears) }));
   if (driver.reviewCount) bits.push(t('meta.driver.reviews', { count: driver.reviewCount }));
-  if (driver.averagePricePerDay) bits.push(t('meta.driver.fromPrice', { price: driver.averagePricePerDay }));
-  // The profile API sends location as { label, … }; older payloads used a string.
-  const place = typeof driver.location === 'string' ? driver.location : driver.location?.label;
-  const intro = place
-    ? t('meta.driver.introBased', { name: driver.name, location: place })
+  // "From" means the cheapest vehicle, not the average across the driver's vehicles.
+  const prices = (Array.isArray(data.vehicles) ? data.vehicles : [])
+    .map((vehicle) => Number(vehicle?.pricePerDay))
+    .filter((price) => Number.isFinite(price) && price > 0);
+  if (prices.length) bits.push(t('meta.driver.fromPrice', { price: Math.round(Math.min(...prices)) }));
+  // "SLTDA-licensed" only for a driver whose licence an admin has approved
+  // (the profile API sends licenseType only then).
+  const intro = driver.licenseType
+    ? t('meta.driver.introLicensed', { name: driver.name })
     : t('meta.driver.intro', { name: driver.name });
-  const description = `${intro}${bits.length ? ` ${bits.join(t('meta.driver.separator'))}.` : ''} ${t('meta.driver.bookDirect')}`;
+  // Punctuation and spacing come from the language (Japanese uses 。 and no spaces).
+  const gap = t('meta.driver.gap');
+  const list = bits.length ? `${gap}${bits.join(t('meta.driver.separator'))}${t('meta.driver.listEnd')}` : '';
+  const description = `${intro}${list}${gap}${t('meta.driver.bookDirect')}`;
   return buildMeta({
     title: t('meta.driver.title', { name: driver.name }),
     description,

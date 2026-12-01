@@ -1,11 +1,11 @@
 {
   "home": {
-    "title": "Noleggia un autista privato con auto in Sri Lanka | Car with Driver LK",
-    "description": "Prenota in Sri Lanka un autista privato registrato presso la SLTDA, con la sua auto. Confronta autisti-guida che parlano inglese, tariffe giornaliere trasparenti e tour in tutta l'isola, con preventivi gratuiti in pochi minuti."
+    "title": "Confronta gli autisti in Sri Lanka | Sito ufficiale | Licenza SLTDA",
+    "description": "Confronta autisti con licenza SLTDA in Sri Lanka: preventivi da autisti privati e prenotazione diretta. Oltre 1600 recensioni. Nessun costo di prenotazione."
   },
   "vehicles": {
-    "title": "Auto con autista per viaggiare in tutto lo Sri Lanka | Car with Driver LK",
-    "description": "Sfoglia auto con autista privato che parla inglese in Sri Lanka: berline, van e SUV con tariffe giornaliere trasparenti, carburante e assicurazione inclusi. Richiedi preventivi gratuiti."
+    "title": "Auto e van con autista in Sri Lanka | Car with Driver LK",
+    "description": "Berline, van e SUV con autista privato per viaggiare in tutta l'isola. Confronta tariffe giornaliere con carburante incluso e ricevi preventivi gratuiti."
   },
   "vehicle": {
     "notFoundTitle": "Veicolo non trovato | Car with Driver LK",
@@ -14,41 +14,37 @@
     "description": "Noleggia un veicolo {model} con un autista privato che parla inglese in Sri Lanka. {seats} posti, carburante e assicurazione inclusi, da ${price}/giorno."
   },
   "drivers": {
-    "title": "Autisti privati registrati SLTDA in Sri Lanka | Car with Driver LK",
-    "description": "Sfoglia autisti-guida privati verificati per viaggiare in tutto lo Sri Lanka. Confronta esperienza, lingue, veicoli e tariffe giornaliere, poi prenota direttamente, senza intermediari."
+    "title": "Confronta autisti privati con licenza SLTDA in Sri Lanka",
+    "description": "Autisti privati e autisti-guida in tutto lo Sri Lanka: confronta recensioni, lingue, veicoli e tariffe, poi prenota direttamente. Nessun costo di prenotazione."
   },
   "driver": {
     "notFoundTitle": "Autista non trovato | Car with Driver LK",
     "notFoundDescription": "Impossibile trovare questo profilo di autista.",
-    "title": "{name} – Autista privato in Sri Lanka | Car with Driver LK",
-    "intro": "Prenota {name}, autista privato registrato presso la SLTDA in Sri Lanka.",
-    "introBased": "Prenota {name}, autista privato registrato presso la SLTDA in Sri Lanka, con base a {location}.",
-    "experience": {
-      "one": "{count}+ anno di esperienza",
-      "other": "{count}+ anni di esperienza"
-    },
-    "reviews": {
-      "one": "{count} recensione di viaggiatori",
-      "other": "{count} recensioni di viaggiatori"
-    },
-    "fromPrice": "auto con autista da ${price}/giorno",
+    "title": "{name} — Autista privato in Sri Lanka | Car with Driver LK",
+    "introLicensed": "Prenota {name}, autista privato con licenza SLTDA in Sri Lanka.",
+    "intro": "Prenota {name}, autista privato in Sri Lanka.",
+    "experience": "{count}+ anni di esperienza",
+    "reviews": "{count} recensioni",
+    "fromPrice": "da ${price}/giorno",
     "separator": ", ",
-    "bookDirect": "Prenota direttamente, senza intermediari."
+    "bookDirect": "Senza commissioni.",
+    "listEnd": ".",
+    "gap": " "
   },
   "liveMap": {
-    "title": "Mappa live degli autisti | Autisti vicino a te in Sri Lanka | Car with Driver LK",
+    "title": "Mappa live: autisti privati vicino a te in Sri Lanka",
     "description": "Guarda gli autisti privati vicino a te su una mappa live dello Sri Lanka. Confronta veicoli, valutazioni e tariffe giornaliere, poi avvia una chat: nessun intermediario, nessun costo di prenotazione."
   },
   "about": {
     "title": "Chi è Car with Driver LK | Autisti privati in Sri Lanka",
-    "description": "Car with Driver LK mette in contatto i viaggiatori con autisti privati registrati presso la SLTDA in tutto lo Sri Lanka: prezzi trasparenti, autisti-guida verificati e prenotazione diretta."
+    "description": "Car with Driver LK è il sito per confrontare autisti con licenza SLTDA in Sri Lanka. Nessun costo di prenotazione, paghi direttamente l'autista."
   },
   "getQuotes": {
-    "title": "Preventivi per auto con autista in Sri Lanka – confronta gratis | Car with Driver LK",
-    "description": "Indica le date e il percorso e ricevi preventivi gratuiti da autisti selezionati dello Sri Lanka e da autisti-guida SLTDA. Confronta le offerte, chatta direttamente, paga il tuo autista: nessun costo di prenotazione."
+    "title": "Preventivi gratuiti da autisti in Sri Lanka | Car with Driver LK",
+    "description": "Indica date e percorso e ricevi preventivi fissi da autisti con licenza SLTDA. Confronta, chatta e paga direttamente l'autista. Nessun costo di prenotazione."
   },
   "blog": {
-    "title": "Guide di viaggio sullo Sri Lanka scritte da autisti locali | Car with Driver LK",
+    "title": "Guide dello Sri Lanka scritte da autisti locali | Car with Driver LK",
     "description": "Guide di viaggio sullo Sri Lanka scritte dagli autisti che percorrono davvero queste strade: costi del viaggio, itinerari, condizioni delle strade e consigli locali da carwithdriver.lk."
   },
   "article": {
@@ -61,8 +57,8 @@
     "description": "Contatta Car with Driver LK per ricevere aiuto nella prenotazione di un autista privato in Sri Lanka, per richieste di collaborazione o per assistenza durante il viaggio."
   },
   "tripCost": {
-    "title": "Calcolatore del costo del viaggio in Sri Lanka | Pianifica l'itinerario | Car with Driver LK",
-    "description": "Costruisci giorno per giorno un itinerario in Sri Lanka e ottieni una stima reale dei costi dalle tariffe attuali degli autisti: distanze, tempi di guida e prezzi per categoria di veicolo per il tuo percorso esatto."
+    "title": "Calcolatore costo viaggio Sri Lanka | Car with Driver LK",
+    "description": "Pianifica il tuo itinerario giorno per giorno e scopri il costo reale di un'auto con autista, con distanze, tempi di guida e tariffe aggiornate."
   },
   "privacy": {
     "title": "Informativa sulla privacy | Car with Driver LK",

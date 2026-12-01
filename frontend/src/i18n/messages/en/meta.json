@@ -1,11 +1,11 @@
 {
   "home": {
-    "title": "Hire a Private Driver with Car in Sri Lanka | Car with Driver LK",
-    "description": "Book an SLTDA-registered private driver with a car in Sri Lanka. Compare English-speaking chauffeur-guides, transparent daily rates and island-wide tours, with free quotes in minutes."
+    "title": "Compare Sri Lanka Drivers | Official Site | SLTDA-Licensed",
+    "description": "Sri Lanka's SLTDA-licensed driver comparison website. Get quotes from private drivers and book directly with them. 1600+ reviews. No booking fee."
   },
   "vehicles": {
-    "title": "Cars with Driver for Island-Wide Travel in Sri Lanka | Car with Driver LK",
-    "description": "Browse cars with an English-speaking private driver in Sri Lanka — sedans, vans and SUVs with transparent daily rates, fuel and insurance included. Get free quotes."
+    "title": "Cars & Vans with Driver in Sri Lanka | Car with Driver LK",
+    "description": "Sedans, vans and SUVs with a private driver for island-wide travel in Sri Lanka. Compare daily rates with fuel included and get free quotes from drivers."
   },
   "vehicle": {
     "notFoundTitle": "Vehicle not found | Car with Driver LK",
@@ -14,35 +14,37 @@
     "description": "Hire a {model} with an English-speaking private driver in Sri Lanka. {seats} seats, fuel and insurance included, from ${price}/day."
   },
   "drivers": {
-    "title": "Hire SLTDA-Registered Private Drivers in Sri Lanka | Car with Driver LK",
-    "description": "Browse verified private chauffeur-guides for island-wide travel in Sri Lanka. Compare experience, languages, vehicles and daily rates, then book direct with no middleman."
+    "title": "Compare SLTDA-Licensed Private Drivers in Sri Lanka",
+    "description": "Browse private drivers and chauffeur guides across Sri Lanka. Compare reviews, languages, vehicles and daily rates, then book direct. No booking fee."
   },
   "driver": {
     "notFoundTitle": "Driver not found | Car with Driver LK",
     "notFoundDescription": "This driver profile could not be found.",
-    "title": "{name} — Private Chauffeur in Sri Lanka | Car with Driver LK",
-    "intro": "Hire {name}, an SLTDA-registered private driver in Sri Lanka.",
-    "introBased": "Hire {name}, an SLTDA-registered private driver in Sri Lanka based in {location}.",
+    "title": "{name} — Private Driver in Sri Lanka | Car with Driver LK",
+    "introLicensed": "Hire {name}, an SLTDA-licensed private driver in Sri Lanka.",
+    "intro": "Hire {name}, a private driver in Sri Lanka.",
     "experience": "{count}+ years' experience",
-    "reviews": "{count} traveller reviews",
-    "fromPrice": "cars with driver from ${price}/day",
+    "reviews": "{count} reviews",
+    "fromPrice": "from ${price}/day",
     "separator": ", ",
-    "bookDirect": "Book direct with no middleman."
+    "bookDirect": "Book direct, no booking fee.",
+    "listEnd": ".",
+    "gap": " "
   },
   "liveMap": {
-    "title": "Live Driver Map | Find Drivers Near You in Sri Lanka | Car with Driver LK",
+    "title": "Live Driver Map: Private Drivers Near You in Sri Lanka",
     "description": "See private drivers near you on a live map of Sri Lanka. Compare vehicles, ratings and daily rates, then start a chat — no middleman, no booking fees."
   },
   "about": {
     "title": "About Car with Driver LK | Private Drivers in Sri Lanka",
-    "description": "Car with Driver LK connects travellers with SLTDA-registered private drivers across Sri Lanka — transparent pricing, verified chauffeur-guides and direct booking."
+    "description": "Car with Driver LK is Sri Lanka's SLTDA-licensed driver comparison website, connecting travellers with local drivers. No booking fee, pay your driver directly."
   },
   "getQuotes": {
-    "title": "Sri Lanka Car with Driver Quotes — Compare Free Offers | Car with Driver LK",
-    "description": "Share your dates and route and get free quotes from vetted Sri Lankan drivers and SLTDA chauffeur guides. Compare offers, chat direct, pay your driver — no booking fee."
+    "title": "Get Free Quotes from Sri Lanka Drivers | Car with Driver LK",
+    "description": "Share your dates and route and get fixed quotes from SLTDA-licensed drivers. Compare offers, chat direct and pay your driver directly. No booking fee."
   },
   "blog": {
-    "title": "Sri Lanka travel guides, written by local drivers | Car with Driver LK",
+    "title": "Sri Lanka Travel Guides by Local Drivers | Car with Driver LK",
     "description": "Sri Lanka travel guides from the drivers who actually drive the routes — trip costs, itineraries, road conditions and local advice from carwithdriver.lk."
   },
   "article": {
@@ -55,8 +57,8 @@
     "description": "Get in touch with Car with Driver LK for help booking a private driver in Sri Lanka, partnership enquiries, or support with your trip."
   },
   "tripCost": {
-    "title": "Sri Lanka Trip Cost Calculator | Plan Your Itinerary | Car with Driver LK",
-    "description": "Build a day-by-day Sri Lanka itinerary and get a real cost estimate from live driver rates — distances, driving time, and per-vehicle-class pricing for your exact route."
+    "title": "Sri Lanka Trip Cost Calculator | Car with Driver LK",
+    "description": "Plan a day-by-day Sri Lanka itinerary and see the real cost of a car with driver, with distances, driving times and live rates from local drivers."
   },
   "privacy": {
     "title": "Privacy Policy | Car with Driver LK",

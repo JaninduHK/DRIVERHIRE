@@ -1,14 +1,17 @@
 {
   "hero": {
-    "badge": "Scelti da oltre 1200 recensioni autentiche",
-    "title": "Noleggio auto in Sri Lanka <brand>con un autista</brand> che conosce l'isola.",
-    "lead": "Autisti con licenza, veicoli climatizzati e itinerari costruiti intorno alle tue date. Spiagge, la regione del tè, città patrimonio UNESCO, tutto a una tariffa giornaliera fissa senza costi nascosti.",
+    "badge": "Licenza SLTDA · oltre {count} recensioni autentiche",
+    "title": "Confronta gli autisti privati dello Sri Lanka. <brand>Prenota direttamente.</brand>",
+    "lead": "Il sito per confrontare autisti con licenza SLTDA in Sri Lanka. Ricevi preventivi fissi da autisti privati, scegli quello che preferisci e pagalo direttamente, senza acconto.",
     "planTrip": "Pianifica il mio viaggio",
     "browse": "Sfoglia veicoli e autisti",
     "statRate": "Tariffa giornaliera da",
     "statRating": "Valutazione degli ospiti",
-    "statReply": "Tempo di risposta",
-    "statReplyValue": "< 1 ora"
+    "statReply": "Primo preventivo in",
+    "statReplyValue": "~9 min",
+    "getQuotes": "Ricevi preventivi dagli autisti",
+    "browseDrivers": "Scopri oltre {count} autisti",
+    "statLicensed": "Autisti con licenza"
   },
   "form": {
     "title": "Ricevi preventivi dagli autisti in pochi minuti",
@@ -27,7 +30,7 @@
   },
   "badges": {
     "sltda": "Autisti con licenza SLTDA",
-    "coverage": "Copertura in tutta l'isola",
+    "payment": "Nessun acconto · Paghi l'autista",
     "priceGuarantee": "Garanzia sul prezzo prenotato",
     "support": "Assistenza in viaggio 24/7"
   },
@@ -70,16 +73,18 @@
     "body": "Nessuna commissione aggiuntiva, nessuna sorpresa a chilometro. Vedi l'importo totale prima di confermare e paghi direttamente il tuo autista.",
     "items": [
       "Compenso, pasti e alloggio dell'autista",
-      "Carburante e 120–150 km al giorno in tutta l'isola",
-      "Assicurazione completa del veicolo e assistenza 24/7",
+      "Carburante, pedaggi e parcheggio inclusi",
+      "Assicurazione passeggeri verificata per tutti i veicoli",
       "Accoglienza in aeroporto il giorno dell'arrivo"
     ],
     "sampleTitle": "ESEMPIO DI VIAGGIO DI 6 GIORNI · 1–3 VIAGGIATORI",
     "rowVehicle": "Veicolo e autista ($50 × 6 giorni)",
-    "rowFuel": "Carburante e 120–150 km/giorno",
+    "rowFuel": "Carburante, pedaggi e parcheggio",
     "rowAirport": "Ritiro in aeroporto",
+    "rowInsurance": "Assicurazione passeggeri",
     "rowFee": "Costo di prenotazione della piattaforma",
     "included": "Incluso",
+    "verified": "Verificata",
     "total": "Totale stimato",
     "cta": "Calcola il prezzo del mio itinerario"
   },
@@ -95,7 +100,7 @@
     "intro": "Hai ancora qualche dubbio? Scrivici su WhatsApp al <phone>+94 76 3021 483</phone>: di solito rispondiamo entro un'ora.",
     "cost": {
       "q": "Quanto costa un'auto con autista in Sri Lanka?",
-      "a": "Gli autisti stabiliscono le proprie tariffe, quindi vedrai una fascia di prezzi. Le berline partono in genere da circa $50 al giorno e i grandi van da tour arrivano a circa $95. La maggior parte delle tariffe giornaliere copre il veicolo, il carburante, 120–150 km al giorno in tutta l'isola e i pasti e l'alloggio dell'autista, e ogni annuncio indica esattamente cosa è incluso. Per una cifra basata sul tuo percorso e sulle tue date, usa il calcolatore del costo del viaggio."
+      "a": "Gli autisti stabiliscono le proprie tariffe, quindi vedrai una fascia di prezzi. Le berline partono in genere da circa $50 al giorno e i grandi van da tour arrivano a circa $95. La maggior parte delle tariffe giornaliere copre il veicolo, il carburante e i pasti e l'alloggio dell'autista, e ogni annuncio indica esattamente cosa è incluso. Per una cifra basata sul tuo percorso e sulle tue date, usa il calcolatore del costo del viaggio."
     },
     "free": {
       "q": "Prenotare è gratuito? Devo versare un acconto?",

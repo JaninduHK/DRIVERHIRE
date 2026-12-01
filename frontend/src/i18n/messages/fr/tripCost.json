@@ -83,11 +83,11 @@
   },
   "faq": {
     "title": "Questions fréquentes",
-    "summary": "Les voyageurs pour cette taille de groupe paient le plus souvent entre <b>{low} et {high} par jour</b> pour un chauffeur privé et un véhicule, selon la taille de la voiture. Le tarif journalier couvre normalement le chauffeur, le carburant pour une journée habituelle de 120–150 km, ainsi que l'hébergement et les repas du chauffeur. Les billets d'entrée, les jeeps de safari et les péages d'autoroute se paient généralement à part.",
+    "summary": "Les voyageurs pour cette taille de groupe paient le plus souvent entre <b>{low} et {high} par jour</b> pour un chauffeur privé et un véhicule, selon la taille de la voiture. Le tarif journalier couvre normalement le chauffeur, le carburant, ainsi que l'hébergement et les repas du chauffeur. Les billets d'entrée, les jeeps de safari et les péages d'autoroute se paient généralement à part.",
     "popularRoutes": "Itinéraires populaires estimés ici par les voyageurs",
     "fuel": {
       "q": "Le carburant est-il inclus dans le tarif journalier ?",
-      "a": "Pour une journée de circuit normale d'environ 120–150 km, oui, pour la plupart des annonces : consultez le panneau « Ce qui est inclus » pour voir combien de véhicules correspondant à votre itinéraire l'incluent. Les longues journées de transfert entraînent parfois un supplément au kilomètre à la place."
+      "a": "Pour une journée de circuit normale, oui, pour la plupart des annonces : consultez le panneau « Ce qui est inclus » pour voir combien de véhicules correspondant à votre itinéraire l'incluent. Les longues journées de transfert entraînent parfois un supplément au kilomètre à la place."
     },
     "hotel": {
       "q": "Dois-je payer l'hôtel et les repas du chauffeur ?",

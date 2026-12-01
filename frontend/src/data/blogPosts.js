@@ -23,6 +23,9 @@ export const BLOG_POSTS = [
     slug: 'tourist-driver-vs-chauffeur-guide-vs-national-guide',
     category: 'Planning',
     title: 'Tourist Driver vs Chauffeur Guide vs National Guide in Sri Lanka: Which Should You Hire?',
+    seoTitle: "Tourist Driver vs Chauffeur Guide vs National Guide (Sri Lanka)",
+    metaDescription:
+      "Tourist drivers, chauffeur guides and national guides differ in licence, knowledge and price. Here's what each one does and which to hire in Sri Lanka.",
     excerpt:
       'Tourist drivers, chauffeur guides and national guide lecturers all get you around Sri Lanka, but their qualifications and prices are genuinely different. Here is how to tell them apart — and how to spot a verified one.',
     readTime: '4 min read',

@@ -83,11 +83,11 @@
   },
   "faq": {
     "title": "Domande frequenti",
-    "summary": "I viaggiatori con un gruppo di queste dimensioni pagano per lo più tra <b>{low} e {high} al giorno</b> per un autista privato e un veicolo, a seconda delle dimensioni dell'auto. La tariffa giornaliera copre di norma l'autista, il carburante per una giornata tipica di 120–150 km e l'alloggio e i pasti dell'autista. Biglietti d'ingresso, jeep per i safari e pedaggi autostradali si pagano di solito a parte.",
+    "summary": "I viaggiatori con un gruppo di queste dimensioni pagano per lo più tra <b>{low} e {high} al giorno</b> per un autista privato e un veicolo, a seconda delle dimensioni dell'auto. La tariffa giornaliera copre di norma l'autista, il carburante e l'alloggio e i pasti dell'autista. Biglietti d'ingresso, jeep per i safari e pedaggi autostradali si pagano di solito a parte.",
     "popularRoutes": "Percorsi popolari che i viaggiatori calcolano qui",
     "fuel": {
       "q": "Il carburante è incluso nella tariffa giornaliera?",
-      "a": "Per una normale giornata di tour di circa 120–150 km, sì, nella maggior parte degli annunci: controlla il riquadro «Cosa è incluso» per vedere quanti veicoli adatti al tuo itinerario lo includono. Le lunghe giornate di trasferimento a volte prevedono invece un supplemento al chilometro."
+      "a": "Per una normale giornata di tour, sì, nella maggior parte degli annunci: controlla il riquadro «Cosa è incluso» per vedere quanti veicoli adatti al tuo itinerario lo includono. Le lunghe giornate di trasferimento a volte prevedono invece un supplemento al chilometro."
     },
     "hotel": {
       "q": "Devo pagare l'hotel e i pasti dell'autista?",

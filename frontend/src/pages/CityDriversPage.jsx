@@ -3,6 +3,7 @@ import { MapPin, Star } from 'lucide-react';
 import { Link } from '../i18n/router.jsx';
 import { SITE_URL } from '../../app/lib/seo.js';
 import { DriverCard } from './DriversDirectory.jsx';
+import { PromiseBadges } from '../components/PromiseBadges.jsx';
 
 // "Driver in <city>" landing page, e.g. /drivers/galle. Text comes from
 // src/data/cityPages.js; the driver lists are built in the route loader.
@@ -98,7 +99,7 @@ const CityDriversPage = () => {
               See the drivers
             </a>
           </div>
-          <p className="mt-2.5 text-[12.5px] font-semibold text-muted-soft">Free to request · No booking fee · Pay your driver directly</p>
+          <PromiseBadges text="Free to request · No booking fee · Pay your driver directly" align="start" className="mt-3" />
         </div>
       </section>
 

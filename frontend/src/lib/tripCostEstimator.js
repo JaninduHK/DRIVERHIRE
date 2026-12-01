@@ -251,7 +251,7 @@ export const getRouteInsight = (start, end) => {
     id: 'default',
     distance: 'Varies',
     travelTime: '4 – 6 hrs typical daily drive',
-    summary: 'Sri Lankan driver-guided trips average 120–150 km per day with lots of scenic pauses.',
+    summary: 'Driver-guided days in Sri Lanka usually include plenty of scenic stops along the way.',
     tip: 'Plan one buffer day per week for weather or spontaneous stops.',
   };
 };

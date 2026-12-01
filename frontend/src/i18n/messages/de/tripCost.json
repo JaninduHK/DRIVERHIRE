@@ -83,11 +83,11 @@
   },
   "faq": {
     "title": "Häufig gestellte Fragen",
-    "summary": "Reisende mit dieser Gruppengröße zahlen meist zwischen <b>{low} und {high} pro Tag</b> für einen privaten Fahrer und ein Fahrzeug, je nach Größe des Autos. Der Tagespreis umfasst normalerweise den Fahrer, Kraftstoff für einen typischen Tag mit 120–150 km sowie Unterkunft und Verpflegung des Fahrers. Eintrittskarten, Safari-Jeeps und Autobahnmaut werden in der Regel separat bezahlt.",
+    "summary": "Reisende mit dieser Gruppengröße zahlen meist zwischen <b>{low} und {high} pro Tag</b> für einen privaten Fahrer und ein Fahrzeug, je nach Größe des Autos. Der Tagespreis umfasst normalerweise den Fahrer, Kraftstoff sowie Unterkunft und Verpflegung des Fahrers. Eintrittskarten, Safari-Jeeps und Autobahnmaut werden in der Regel separat bezahlt.",
     "popularRoutes": "Beliebte Routen, die Reisende hier berechnen",
     "fuel": {
       "q": "Ist Kraftstoff im Tagespreis enthalten?",
-      "a": "Bei einem normalen Reisetag von etwa 120–150 km ja, bei den meisten Inseraten – im Bereich „Was enthalten ist“ sehen Sie, wie viele Fahrzeuge, die zu Ihrer Reiseroute passen, ihn enthalten. Bei langen Transfertagen wird stattdessen manchmal ein Aufpreis pro Kilometer berechnet."
+      "a": "Bei einem normalen Reisetag ja, bei den meisten Inseraten – im Bereich „Was enthalten ist“ sehen Sie, wie viele Fahrzeuge, die zu Ihrer Reiseroute passen, ihn enthalten. Bei langen Transfertagen wird stattdessen manchmal ein Aufpreis pro Kilometer berechnet."
     },
     "hotel": {
       "q": "Muss ich für Hotel und Verpflegung des Fahrers bezahlen?",

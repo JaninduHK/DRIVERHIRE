@@ -7,7 +7,7 @@
     "lead": "Indiquez-nous vos dates et où vous souhaitez aller. Nous envoyons votre demande à des chauffeurs approuvés et à des chauffeurs-guides SLTDA dans toute l'île : ils vous envoient directement un devis, vous comparez, discutez et réservez. Aucuns frais de réservation, et vous payez votre chauffeur, pas nous.",
     "points": [
       "Des offres de chauffeurs touristiques, de chauffeurs-guides et de guides nationaux",
-      "Les tarifs journaliers couvrent 120–150 km par jour dans toute l'île",
+      "Chaque offre indique les kilomètres inclus",
       "Discutez avec les chauffeurs avant de vous engager : vos coordonnées restent privées",
       "Acceptez une offre et ce prix est bloqué pour l'itinéraire convenu"
     ],
@@ -100,7 +100,7 @@
     "colPerDay": "Habituel par jour",
     "colListings": "Annonces",
     "example": "ex. {model}",
-    "note": "Les tarifs couvrent {low}–{high} km par jour dans toute l'île, ce qui correspond en général à une journée de circuit avec chauffeur-guide. Les journées plus longues et les dates de haute saison de décembre à janvier se situent dans le haut de chaque fourchette.",
+    "note": "Les journées plus longues et les dates de haute saison de décembre à janvier se situent dans le haut de chaque fourchette.",
     "estimate": "Estimer votre propre voyage →",
     "loading": "Chargement des tarifs en direct.",
     "browseFleet": "Voir la flotte →"
@@ -109,7 +109,6 @@
     "title": "Ce que comprend votre devis",
     "lead": "Les annonces de ce site précisent ce que couvre leur tarif, afin que les offres que vous comparez soient réellement comparables. Certains éléments sont presque toujours inclus ; d'autres dépendent du chauffeur, vérifiez-les donc dans l'offre avant d'accepter.",
     "always": "INCLUS DANS PRESQUE TOUS LES DEVIS",
-    "kmPerDay": "{low}–{high} km par jour",
     "varies": "VARIE SELON L'ANNONCE : VÉRIFIEZ L'OFFRE",
     "notIncluded": [
       "Billets d'entrée des sites : Sigiriya, Dambulla, le temple de la Dent",
@@ -185,7 +184,7 @@
     },
     "fuel": {
       "q": "Le carburant et les kilomètres sont-ils inclus ?",
-      "a": "Presque toutes les annonces incluent le carburant et l'assurance, et les tarifs journaliers couvrent 120–150 km par jour dans toute l'île, ce qui correspond en général à une journée de circuit avec chauffeur-guide. Chaque offre précise exactement ce qu'elle comprend : vérifiez-la avant d'accepter."
+      "a": "Presque toutes les annonces incluent le carburant et l'assurance, et chaque offre indique les kilomètres inclus et le prix de chaque kilomètre supplémentaire. Chaque offre précise exactement ce qu'elle comprend : vérifiez-la avant d'accepter."
     },
     "meals": {
       "q": "Les repas et l'hébergement du chauffeur sont-ils inclus ?",

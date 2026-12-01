@@ -1,14 +1,17 @@
 {
   "hero": {
-    "badge": "Vertraut durch über 1200 echte Bewertungen",
-    "title": "Mietwagen in Sri Lanka <brand>mit einem Fahrer</brand>, der die Insel kennt.",
-    "lead": "Lizenzierte Fahrer, klimatisierte Fahrzeuge und Reiserouten, die sich nach Ihren Reisedaten richten. Strände, Teeland, UNESCO-Städte – alles zu einem festen Tagespreis ohne versteckte Zusatzkosten.",
+    "badge": "SLTDA-lizenziert · {count}+ echte Bewertungen",
+    "title": "Vergleichen Sie Sri Lankas Privatfahrer. <brand>Direkt buchen.</brand>",
+    "lead": "Sri Lankas Vergleichswebsite für SLTDA-lizenzierte Fahrer. Holen Sie feste Angebote von Privatfahrern ein, wählen Sie Ihren Favoriten und bezahlen Sie ihn direkt, ohne Anzahlung.",
     "planTrip": "Meine Reise planen",
     "browse": "Fahrzeuge & Fahrer ansehen",
     "statRate": "Tagespreis ab",
     "statRating": "Gästebewertung",
-    "statReply": "Antwortzeit",
-    "statReplyValue": "< 1 Std."
+    "statReply": "Erstes Angebot in",
+    "statReplyValue": "~9 Min.",
+    "getQuotes": "Angebote von Fahrern erhalten",
+    "browseDrivers": "{count}+ Fahrer ansehen",
+    "statLicensed": "Lizenzierte Fahrer"
   },
   "form": {
     "title": "In wenigen Minuten Angebote von Fahrern erhalten",
@@ -27,7 +30,7 @@
   },
   "badges": {
     "sltda": "Von der SLTDA lizenzierte Fahrer",
-    "coverage": "Inselweit unterwegs",
+    "payment": "Keine Anzahlung · Zahlung an den Fahrer",
     "priceGuarantee": "Garantie auf den gebuchten Preis",
     "support": "Reise-Support rund um die Uhr"
   },
@@ -70,16 +73,18 @@
     "body": "Keine Provision obendrauf, keine Überraschungen pro Kilometer. Sie sehen den Gesamtbetrag, bevor Sie bestätigen, und bezahlen Ihren Fahrer direkt.",
     "items": [
       "Fahrerhonorar, Verpflegung und Unterkunft",
-      "Kraftstoff und 120–150 km pro Tag, inselweit",
-      "Vollständige Fahrzeugversicherung und Support rund um die Uhr",
+      "Kraftstoff, Maut und Parken inklusive",
+      "Fahrgastversicherung für alle Fahrzeuge geprüft",
       "Empfang am Flughafen am Ankunftstag"
     ],
     "sampleTitle": "BEISPIEL: 6-TÄGIGE REISE · 1–3 REISENDE",
     "rowVehicle": "Fahrzeug & Fahrer ($50 × 6 Tage)",
-    "rowFuel": "Kraftstoff & 120–150 km/Tag",
+    "rowFuel": "Kraftstoff, Maut & Parken",
     "rowAirport": "Abholung am Flughafen",
+    "rowInsurance": "Fahrgastversicherung",
     "rowFee": "Buchungsgebühr der Plattform",
     "included": "Inklusive",
+    "verified": "Geprüft",
     "total": "Geschätzte Gesamtkosten",
     "cta": "Preis für meine eigene Reiseroute"
   },
@@ -95,7 +100,7 @@
     "intro": "Sind Sie sich bei etwas noch unsicher? Schreiben Sie uns auf WhatsApp unter <phone>+94 76 3021 483</phone> – wir antworten in der Regel innerhalb einer Stunde.",
     "cost": {
       "q": "Was kostet ein Auto mit Fahrer in Sri Lanka?",
-      "a": "Die Fahrer legen ihre Preise selbst fest, daher sehen Sie eine Preisspanne. Limousinen beginnen in der Regel bei etwa $50 pro Tag, große Reise-Vans liegen bei etwa $95. Die meisten Tagespreise umfassen das Fahrzeug, den Kraftstoff, 120–150 km pro Tag inselweit sowie Verpflegung und Unterkunft des Fahrers, und jedes Inserat führt genau auf, was enthalten ist. Für einen Betrag, der auf Ihrer eigenen Route und Ihren Reisedaten basiert, nutzen Sie den Reisekostenrechner."
+      "a": "Die Fahrer legen ihre Preise selbst fest, daher sehen Sie eine Preisspanne. Limousinen beginnen in der Regel bei etwa $50 pro Tag, große Reise-Vans liegen bei etwa $95. Die meisten Tagespreise umfassen das Fahrzeug, den Kraftstoff sowie Verpflegung und Unterkunft des Fahrers, und jedes Inserat führt genau auf, was enthalten ist. Für einen Betrag, der auf Ihrer eigenen Route und Ihren Reisedaten basiert, nutzen Sie den Reisekostenrechner."
     },
     "free": {
       "q": "Ist die Buchung kostenlos, und muss ich eine Anzahlung leisten?",

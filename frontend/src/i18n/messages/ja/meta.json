@@ -1,11 +1,11 @@
 {
   "home": {
-    "title": "スリランカで車付きの専属ドライバーを手配 | Car with Driver LK",
-    "description": "スリランカでSLTDA登録の専属ドライバーを車ごと予約。英語を話すショーファーガイド、明確な1日あたりの料金、島内全域のツアーを比較し、数分で無料の見積もりを受け取れます。"
+    "title": "スリランカのドライバーを比較 | 公式サイト | SLTDA認可",
+    "description": "SLTDA認可ドライバーを比較できるスリランカのサイトです。個人ドライバーから見積もりを受け取り、直接予約できます。1600件以上のレビュー。予約手数料なし。"
   },
   "vehicles": {
-    "title": "スリランカ全土を巡るドライバー付きの車 | Car with Driver LK",
-    "description": "英語を話す専属ドライバー付きのスリランカの車を探す。セダン、バン、SUVを明確な1日あたりの料金で。燃料費・保険込み。無料で見積もりを依頼できます。"
+    "title": "スリランカのドライバー付き車・バン | Car with Driver LK",
+    "description": "島内全域を移動できる個人ドライバー付きのセダン、バン、SUV。燃料費込みの1日あたりの料金を比較し、ドライバーから無料で見積もりを受け取れます。"
   },
   "vehicle": {
     "notFoundTitle": "車両が見つかりません | Car with Driver LK",
@@ -14,35 +14,37 @@
     "description": "スリランカで英語を話す専属ドライバー付きの{model}を手配。{seats}人乗り、燃料費・保険込みで1日${price}から。"
   },
   "drivers": {
-    "title": "スリランカのSLTDA登録の専属ドライバー | Car with Driver LK",
-    "description": "スリランカ全土を巡る、認証済みの専属ショーファーガイドを探す。経験、対応言語、車両、1日あたりの料金を比較し、仲介なしで直接予約できます。"
+    "title": "SLTDA認可の個人ドライバーを比較｜スリランカ",
+    "description": "スリランカ全土の個人ドライバーとショーファーガイドを掲載。レビュー、言語、車両、1日あたりの料金を比較して直接予約。予約手数料なし。"
   },
   "driver": {
     "notFoundTitle": "ドライバーが見つかりません | Car with Driver LK",
     "notFoundDescription": "このドライバーのプロフィールは見つかりませんでした。",
-    "title": "{name} — スリランカの専属ドライバー | Car with Driver LK",
-    "intro": "スリランカのSLTDA登録の専属ドライバー、{name}さんを予約。",
-    "introBased": "{location}を拠点とする、スリランカのSLTDA登録の専属ドライバー、{name}さんを予約。",
+    "title": "{name} — スリランカの個人ドライバー | Car with Driver LK",
+    "introLicensed": "SLTDA認可のスリランカの個人ドライバー、{name}さんを予約。",
+    "intro": "スリランカの個人ドライバー、{name}さんを予約。",
     "experience": "経験{count}年以上",
-    "reviews": "旅行者のレビュー{count}件",
-    "fromPrice": "ドライバー付きの車は1日${price}から",
+    "reviews": "レビュー{count}件",
+    "fromPrice": "1日${price}から",
     "separator": "、",
-    "bookDirect": "仲介なしで直接予約できます。"
+    "bookDirect": "予約手数料なしで直接予約。",
+    "listEnd": "。",
+    "gap": ""
   },
   "liveMap": {
-    "title": "ライブドライバーマップ | スリランカで近くのドライバーを探す | Car with Driver LK",
+    "title": "ライブマップ：スリランカで近くにいる個人ドライバー",
     "description": "スリランカのライブマップで近くの専属ドライバーを確認。車両、評価、1日あたりの料金を比較して、そのままチャットを始められます。仲介なし、予約手数料なし。"
   },
   "about": {
     "title": "Car with Driver LKについて | スリランカの専属ドライバー",
-    "description": "Car with Driver LKは、旅行者とスリランカ全土のSLTDA登録の専属ドライバーをつなぎます。明確な料金、認証済みのショーファーガイド、直接予約。"
+    "description": "Car with Driver LKは、SLTDA認可ドライバーを比較できるスリランカのサイトです。旅行者と地元ドライバーをつなぎます。予約手数料なし、ドライバーへ直接お支払い。"
   },
   "getQuotes": {
-    "title": "スリランカのドライバー付きの車の見積もり — 無料で比較 | Car with Driver LK",
-    "description": "日程とルートを伝えるだけで、審査済みのスリランカのドライバーとSLTDAのショーファーガイドから無料の見積もりが届きます。見積もりを比較し、直接チャットし、ドライバーへお支払い。予約手数料はかかりません。"
+    "title": "スリランカのドライバーから無料見積もり | Car with Driver LK",
+    "description": "日程とルートを伝えるだけで、SLTDA認可ドライバーから固定料金の見積もりが届きます。比較してチャットし、ドライバーへ直接お支払い。予約手数料なし。"
   },
   "blog": {
-    "title": "地元のドライバーが書くスリランカ旅行ガイド | Car with Driver LK",
+    "title": "地元ドライバーによるスリランカ旅行ガイド | Car with Driver LK",
     "description": "実際にルートを走るドライバーによるスリランカ旅行ガイド。旅行費用、旅程、道路状況、地元のアドバイスをcarwithdriver.lkからお届けします。"
   },
   "article": {
@@ -55,8 +57,8 @@
     "description": "スリランカでの専属ドライバーの予約のお手伝い、提携のご相談、旅行中のサポートについては、Car with Driver LKまでお問い合わせください。"
   },
   "tripCost": {
-    "title": "スリランカ旅行費用計算ツール | 旅程を計画 | Car with Driver LK",
-    "description": "スリランカの旅程を1日ずつ組み立てて、ドライバーの最新料金から実際の費用の概算を確認。お客様のルートに合わせた距離、運転時間、車両クラス別の料金がわかります。"
+    "title": "スリランカ旅行費用計算ツール | Car with Driver LK",
+    "description": "スリランカの旅程を1日ごとに計画し、距離、運転時間、地元ドライバーの最新料金から、ドライバー付きの車の実際の費用を確認できます。"
   },
   "privacy": {
     "title": "プライバシーポリシー | Car with Driver LK",

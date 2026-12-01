@@ -7,7 +7,7 @@
     "lead": "Nennen Sie uns Ihre Reisedaten und wohin Sie möchten. Wir senden Ihre Anfrage an freigegebene Fahrer und SLTDA-Chauffeur-Guides auf der ganzen Insel – sie schicken Ihnen direkt ein Angebot, Sie vergleichen, chatten und buchen. Keine Buchungsgebühr, und Sie bezahlen Ihren Fahrer, nicht uns.",
     "points": [
       "Angebote von Touristenfahrern, Chauffeur-Guides und Nationalen Guides",
-      "Tagespreise decken 120–150 km pro Tag inselweit ab",
+      "Jedes Angebot nennt die enthaltenen Kilometer",
       "Chatten Sie mit Fahrern, bevor Sie sich festlegen – Ihre Kontaktdaten bleiben privat",
       "Nehmen Sie ein Angebot an, und dieser Preis ist für die vereinbarte Reiseroute festgeschrieben"
     ],
@@ -100,7 +100,7 @@
     "colPerDay": "Typisch pro Tag",
     "colListings": "Inserate",
     "example": "z. B. {model}",
-    "note": "Die Preise decken {low}–{high} km pro Tag inselweit ab – so viel kommt bei einem Reisetag mit Fahrer und Guide in der Regel zusammen. Längere Tage und Reisedaten in der Hochsaison von Dezember bis Januar liegen am oberen Ende der jeweiligen Spanne.",
+    "note": "Längere Tage und Reisedaten in der Hochsaison von Dezember bis Januar liegen am oberen Ende der jeweiligen Spanne.",
     "estimate": "Ihre eigene Reise schätzen →",
     "loading": "Aktuelle Preise werden geladen.",
     "browseFleet": "Fahrzeuge ansehen →"
@@ -109,7 +109,6 @@
     "title": "Was Ihr Angebot umfasst",
     "lead": "Die Inserate auf dieser Website geben an, was ihr Preis abdeckt, sodass die Angebote, die Sie vergleichen, wirklich vergleichbar sind. Manches ist fast überall enthalten, anderes hängt vom Fahrer ab – prüfen Sie es daher im Angebot, bevor Sie es annehmen.",
     "always": "IN FAST JEDEM ANGEBOT ENTHALTEN",
-    "kmPerDay": "{low}–{high} km pro Tag",
     "varies": "JE NACH INSERAT UNTERSCHIEDLICH – PRÜFEN SIE DAS ANGEBOT",
     "notIncluded": [
       "Eintrittskarten – Sigiriya, Dambulla, der Zahntempel",
@@ -185,7 +184,7 @@
     },
     "fuel": {
       "q": "Sind Kraftstoff und Kilometer inklusive?",
-      "a": "Fast jedes Inserat enthält Kraftstoff und Versicherung, und die Tagespreise decken 120–150 km pro Tag inselweit ab – so viel kommt bei einem Reisetag mit Fahrer und Guide in der Regel zusammen. Jedes Angebot führt genau auf, was es enthält, prüfen Sie es also, bevor Sie annehmen."
+      "a": "Fast jedes Inserat enthält Kraftstoff und Versicherung, und jedes Angebot nennt die enthaltenen Kilometer und den Preis für jeden weiteren Kilometer. Jedes Angebot führt genau auf, was es enthält, prüfen Sie es also, bevor Sie annehmen."
     },
     "meals": {
       "q": "Sind Verpflegung und Unterkunft des Fahrers inklusive?",

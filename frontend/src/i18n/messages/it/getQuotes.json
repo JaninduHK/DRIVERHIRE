@@ -7,7 +7,7 @@
     "lead": "Indicaci le tue date e dove vuoi andare. Inviamo la tua richiesta ad autisti approvati e ad autisti-guida SLTDA in tutta l'isola: ti inviano direttamente un preventivo, tu confronti, chatti e prenoti. Nessun costo di prenotazione, e paghi il tuo autista, non noi.",
     "points": [
       "Offerte da autisti turistici, autisti-guida e guide nazionali",
-      "Le tariffe giornaliere coprono 120–150 km al giorno in tutta l'isola",
+      "Ogni offerta indica i chilometri inclusi",
       "Chatta con gli autisti prima di impegnarti: i tuoi recapiti restano privati",
       "Accetta un'offerta e quel prezzo resta bloccato per l'itinerario concordato"
     ],
@@ -100,7 +100,7 @@
     "colPerDay": "Tipica al giorno",
     "colListings": "Annunci",
     "example": "es. {model}",
-    "note": "Le tariffe coprono {low}–{high} km al giorno in tutta l'isola, che è la distanza tipica di una giornata di tour con autista-guida. Le giornate più lunghe e le date di alta stagione tra dicembre e gennaio si collocano nella parte alta di ogni fascia.",
+    "note": "Le giornate più lunghe e le date di alta stagione tra dicembre e gennaio si collocano nella parte alta di ogni fascia.",
     "estimate": "Stima il tuo viaggio →",
     "loading": "Caricamento delle tariffe in tempo reale.",
     "browseFleet": "Sfoglia la flotta →"
@@ -109,7 +109,6 @@
     "title": "Cosa include il tuo preventivo",
     "lead": "Gli annunci di questo sito dichiarano cosa copre la loro tariffa, così le offerte che confronti sono davvero confrontabili. Alcune cose sono quasi sempre incluse; altre dipendono dall'autista, quindi controllale nell'offerta prima di accettare.",
     "always": "INCLUSO IN QUASI TUTTI I PREVENTIVI",
-    "kmPerDay": "{low}–{high} km al giorno",
     "varies": "VARIA DA ANNUNCIO AD ANNUNCIO: CONTROLLA L'OFFERTA",
     "notIncluded": [
       "Biglietti d'ingresso ai siti: Sigiriya, Dambulla, il Tempio del Dente",
@@ -185,7 +184,7 @@
     },
     "fuel": {
       "q": "Carburante e chilometri sono inclusi?",
-      "a": "Quasi tutti gli annunci includono carburante e assicurazione, e le tariffe giornaliere coprono 120–150 km al giorno in tutta l'isola, che è la distanza tipica di una giornata di tour con autista-guida. Ogni offerta indica esattamente cosa include, quindi controllala prima di accettare."
+      "a": "Quasi tutti gli annunci includono carburante e assicurazione, e ogni offerta indica i chilometri inclusi e il prezzo di ogni chilometro in più. Ogni offerta indica esattamente cosa include, quindi controllala prima di accettare."
     },
     "meals": {
       "q": "I pasti e l'alloggio dell'autista sono inclusi?",

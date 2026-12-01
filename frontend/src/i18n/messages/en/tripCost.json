@@ -2,9 +2,18 @@
   "perDay": "/day",
   "minDrive": "~{count} min drive",
   "hrsDrive": "~{count} hrs drive",
-  "days": { "one": "{count} day", "other": "{count} days" },
-  "nights": { "one": "{count} night", "other": "{count} nights" },
-  "passengers": { "one": "{count} passenger", "other": "{count} passengers" },
+  "days": {
+    "one": "{count} day",
+    "other": "{count} days"
+  },
+  "nights": {
+    "one": "{count} night",
+    "other": "{count} nights"
+  },
+  "passengers": {
+    "one": "{count} passenger",
+    "other": "{count} passengers"
+  },
   "passengersWord": "passengers",
   "step": "Step {n}",
   "summary": {
@@ -22,7 +31,10 @@
     "liveFleet": "Live fleet",
     "approvedVehicles": "Approved driver vehicles",
     "medianRate": "Median daily rate",
-    "forPassengers": { "one": "For {count} passenger", "other": "For {count} passengers" },
+    "forPassengers": {
+      "one": "For {count} passenger",
+      "other": "For {count} passengers"
+    },
     "forAny": "For any passengers",
     "typicalRange": "Typical daily range",
     "middle50": "Middle 50% of quotes",
@@ -65,11 +77,11 @@
   },
   "faq": {
     "title": "Frequently asked questions",
-    "summary": "Travellers matching this group size mostly pay between <b>{low} and {high} per day</b> for a private driver and vehicle, depending on the size of the car. The daily rate normally covers the driver, fuel for a typical 120–150 km day, and the driver's own accommodation and meals. Entrance tickets, safari jeeps and highway tolls are usually paid separately.",
+    "summary": "Travellers matching this group size mostly pay between <b>{low} and {high} per day</b> for a private driver and vehicle, depending on the size of the car. The daily rate normally covers the driver, fuel, and the driver's own accommodation and meals. Entrance tickets, safari jeeps and highway tolls are usually paid separately.",
     "popularRoutes": "Popular routes travellers price here",
     "fuel": {
       "q": "Is fuel included in the daily rate?",
-      "a": "For a normal touring day of roughly 120–150 km, yes on most listings — check the \"what's included\" panel for how many vehicles matching your itinerary include it. Long transfer days sometimes carry a per-kilometre surcharge instead."
+      "a": "For a normal touring day, yes on most listings — check the \"what's included\" panel for how many vehicles matching your itinerary include it. Long transfer days sometimes carry a per-kilometre surcharge instead."
     },
     "hotel": {
       "q": "Do I pay for the driver's hotel and meals?",
@@ -97,6 +109,9 @@
   "included": {
     "title": "What's included on this fleet",
     "empty": "Set a passenger count with at least one matching vehicle to see real inclusion rates.",
-    "rate": { "one": "<b>{label}</b> — included on {percent}% of the {count} matching vehicle", "other": "<b>{label}</b> — included on {percent}% of the {count} matching vehicles" }
+    "rate": {
+      "one": "<b>{label}</b> — included on {percent}% of the {count} matching vehicle",
+      "other": "<b>{label}</b> — included on {percent}% of the {count} matching vehicles"
+    }
   }
 }

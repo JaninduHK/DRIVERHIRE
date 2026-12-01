@@ -13,6 +13,7 @@ import { LicenseIconBadge, LicenseTypeChip } from '../components/LicenseBadge.js
 // Prefill stash read by the traveller "My Requests" tab to open a new quote request.
 import { savePendingBrief } from '../lib/pendingBrief.js';
 import { afterTracking, trackQuoteFormStart, trackQuoteFormSubmit } from '../lib/analytics.js';
+import { PromiseBadges } from '../components/PromiseBadges.jsx';
 const REQUESTS_PATH = '/dashboard?tab=requests';
 
 // ---------- helpers ----------
@@ -81,8 +82,9 @@ const TRUST_BADGES = [
     ),
   },
   {
-    label: 'coverage',
-    svg: <path d="M10 18s6-4.8 6-9a6 6 0 1 0-12 0c0 4.2 6 9 6 9zM10 6.8a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4z" />,
+    label: 'payment',
+    // wallet
+    svg: <path d="M15.5 6V4.5a1 1 0 0 0-1-1h-10a1.5 1.5 0 0 0 0 3h11a1 1 0 0 1 1 1v8.5a1 1 0 0 1-1 1h-11A1.5 1.5 0 0 1 3 15.5V5M13.5 11.5h.01" />,
   },
   {
     label: 'priceGuarantee',
@@ -158,6 +160,24 @@ const HomePage = () => {
     return [...picked, ...rest].slice(0, 3);
   }, [driverState.items]);
 
+  // Hero figures from the live driver list, rounded down so they stay true as
+  // numbers move (73 drivers shows as "70+"). Used before the list loads too.
+  const heroStats = useMemo(() => {
+    const list = driverState.items;
+    const roundDown = (value, step) => (value >= step ? Math.floor(value / step) * step : value);
+    const reviews = list.reduce((sum, d) => sum + (Number(d.reviewCount) || 0), 0);
+    const scored = list.filter((d) => Number.isFinite(d.reviewScore) && d.reviewCount > 0);
+    const scoredCount = scored.reduce((sum, d) => sum + d.reviewCount, 0);
+    const rating = scoredCount ? scored.reduce((sum, d) => sum + d.reviewScore * d.reviewCount, 0) / scoredCount : 0;
+    if (list.length === 0) return { drivers: 70, licensed: 35, reviews: 1600, rating: '4.9' };
+    return {
+      drivers: roundDown(list.length, 10),
+      licensed: roundDown(list.filter((d) => d.licenseType).length, 5),
+      reviews: roundDown(reviews, 100),
+      rating: rating ? (Math.floor(rating * 10) / 10).toFixed(1) : '4.9',
+    };
+  }, [driverState.items]);
+
   // Latest approved reviews across ALL vehicles (so admin-added reviews appear too),
   // not just the featured vehicles' reviews.
   useEffect(() => {
@@ -217,7 +237,7 @@ const HomePage = () => {
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-[#d6ece0] bg-white px-3 py-[7px] text-[12.5px] font-bold text-brand-dark">
               <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-              {t('home.hero.badge')}
+              {t('home.hero.badge', { count: heroStats.reviews })}
             </span>
             <h1 className="mt-[18px] text-[clamp(33px,5vw,54px)] font-extrabold leading-[1.06] tracking-[-.03em]">
               <Trans k="home.hero.title" components={{ brand: <span className="text-brand" /> }} />
@@ -230,18 +250,18 @@ const HomePage = () => {
                 href="#quote"
                 className="inline-flex items-center justify-center gap-2.5 rounded-[13px] bg-brand px-6 py-[15px] text-[15.5px] font-bold text-white shadow-[0_12px_26px_-12px_rgba(16,163,90,.65)] transition hover:bg-brand-dark"
               >
-                {t('home.hero.planTrip')} <ArrowIcon />
+                {t('home.hero.getQuotes')} <ArrowIcon />
               </a>
               <Link
-                to="/vehicles"
+                to="/drivers"
                 className="inline-flex items-center justify-center gap-2.5 rounded-[13px] border-[1.5px] border-[#dde4e1] bg-white px-6 py-[15px] text-[15.5px] font-bold text-ink transition hover:border-brand"
               >
-                {t('home.hero.browse')}
+                {t('home.hero.browseDrivers', { count: heroStats.drivers })}
               </Link>
             </div>
             <dl className="mt-8 grid grid-cols-3 gap-[clamp(8px,2.5vw,14px)] border-t border-[#e4ece7] pt-[26px] text-center">
-              <HeroStat label={t('home.hero.statRate')} value="$50" suffix={t('home.card.perDay')} />
-              <HeroStat label={t('home.hero.statRating')} value="4.9" suffix=" / 5" />
+              <HeroStat label={t('home.hero.statLicensed')} value={`${heroStats.licensed}+`} />
+              <HeroStat label={t('home.hero.statRating')} value={heroStats.rating} suffix=" / 5" />
               <HeroStat label={t('home.hero.statReply')} value={t('home.hero.statReplyValue')} />
             </dl>
           </div>
@@ -316,9 +336,7 @@ const HomePage = () => {
               >
                 {t('home.form.submit')}
               </button>
-              <p className="text-center text-xs leading-[1.5] text-muted-soft">
-                {t('home.form.footnote')}
-              </p>
+              <PromiseBadges text={t('home.form.footnote')} />
             </div>
           </form>
         </div>
@@ -433,6 +451,7 @@ const HomePage = () => {
             <PriceRow label={t('home.pricing.rowVehicle')} value="$300" />
             <PriceRow label={t('home.pricing.rowFuel')} value={t('home.pricing.included')} green />
             <PriceRow label={t('home.pricing.rowAirport')} value={t('home.pricing.included')} green />
+            <PriceRow label={t('home.pricing.rowInsurance')} value={t('home.pricing.verified')} green />
             <PriceRow label={t('home.pricing.rowFee')} value="$0" green />
             <div className="flex items-center justify-between border-t border-[#e2e9e5] pt-3.5">
               <span className="text-[15px] font-extrabold">{t('home.pricing.total')}</span>

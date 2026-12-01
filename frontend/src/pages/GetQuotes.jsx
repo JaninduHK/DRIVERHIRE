@@ -12,13 +12,13 @@ import { afterTracking, trackQuoteFormStart, trackQuoteFormSubmit } from '../lib
 import { calculateClassEstimates, calculateInclusionRates, priceFormatter } from '../lib/tripCostEstimator.js';
 import { LICENSE_BADGE_STYLES } from '../constants/driverLicense.js';
 import { LicenseIconBadge, LicenseTypeChip } from '../components/LicenseBadge.jsx';
+import { PromiseBadges } from '../components/PromiseBadges.jsx';
 
 const REQUESTS_PATH = '/dashboard?tab=requests';
 const MESSAGE_MAX_LENGTH = 2000; // matches TourBrief.message's maxlength in backend/models/TourBrief.js
 
 // Typical driving distance per touring day, from the same figures the trip cost
 // calculator quotes (see getRouteInsight in lib/tripCostEstimator.js).
-const KM_PER_DAY = { low: 120, high: 150 };
 
 const DRIVER_TYPES_ARTICLE = '/blog/tourist-driver-vs-chauffeur-guide-vs-national-guide';
 
@@ -412,9 +412,7 @@ const GetQuotes = () => {
                   >
                     {t('getQuotes.form.next')}
                   </button>
-                  <p className="text-center text-xs leading-[1.5] text-muted-soft">
-                    {t('getQuotes.form.footnote')}
-                  </p>
+                  <PromiseBadges text={t('getQuotes.form.footnote')} />
                 </div>
               </form>
             </div>
@@ -519,7 +517,7 @@ const GetQuotes = () => {
                 </table>
               </div>
               <p className="mt-3 text-[14px] leading-[1.6] text-muted-soft">
-                {t('getQuotes.rates.note', { low: KM_PER_DAY.low, high: KM_PER_DAY.high })}{' '}
+                {t('getQuotes.rates.note')}{' '}
                 <Link to="/trip-cost-calculator" className="font-bold text-brand-dark hover:underline">
                   {t('getQuotes.rates.estimate')}
                 </Link>
@@ -548,10 +546,6 @@ const GetQuotes = () => {
                       {t(`estimator.inclusions.${i.key}`)}
                     </li>
                   ))}
-                  <li className="flex gap-2.5 text-[14.5px] font-semibold leading-[1.5] text-ink-soft">
-                    <Check className="mt-0.5 h-[17px] w-[17px] flex-shrink-0 text-brand-dark" strokeWidth={3} />
-                    {t('getQuotes.included.kmPerDay', { low: KM_PER_DAY.low, high: KM_PER_DAY.high })}
-                  </li>
                 </ul>
               </div>
               <div className="rounded-[20px] border-[1.5px] border-[#e7ecea] bg-white p-5">

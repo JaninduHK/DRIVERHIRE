@@ -7,7 +7,7 @@
     "lead": "Tell us your dates and where you want to go. We send your request to approved drivers and SLTDA chauffeur guides across the island — they quote you directly, you compare, chat and book. No booking fee, and you pay your driver, not us.",
     "points": [
       "Offers from tourist drivers, chauffeur guides and national guide lecturers",
-      "Daily rates cover 120–150 km per day island-wide",
+      "Every offer shows the kilometres included",
       "Chat with drivers before you commit — your contact details stay private",
       "Accept an offer and that price is locked for the itinerary you agreed"
     ],
@@ -100,7 +100,7 @@
     "colPerDay": "Typical per day",
     "colListings": "Listings",
     "example": "e.g. {model}",
-    "note": "Rates cover {low}–{high} km per day island-wide, which is what a driver-guided touring day usually comes to. Longer days and December–January peak dates sit at the upper end of each range.",
+    "note": "Longer days and December–January peak dates sit at the upper end of each range.",
     "estimate": "Estimate your own trip →",
     "loading": "Live rates are loading.",
     "browseFleet": "Browse the fleet →"
@@ -109,7 +109,6 @@
     "title": "What your quotation includes",
     "lead": "Listings on this site declare what their rate covers, so the offers you compare are genuinely comparable. Some things are near-universal; others depend on the driver, so check them in the offer before you accept.",
     "always": "INCLUDED IN NEARLY EVERY QUOTE",
-    "kmPerDay": "{low}–{high} km per day",
     "varies": "VARIES BY LISTING — CHECK THE OFFER",
     "notIncluded": [
       "Site entry tickets — Sigiriya, Dambulla, the Temple of the Tooth",
@@ -179,7 +178,7 @@
     },
     "fuel": {
       "q": "Are fuel and kilometres included?",
-      "a": "Nearly every listing includes fuel and insurance, and daily rates cover 120–150 km per day island-wide, which is what a driver-guided touring day usually comes to. Each offer spells out exactly what it includes, so check it before you accept."
+      "a": "Nearly every listing includes fuel and insurance, and every offer states how many kilometres it includes and the rate for any extra kilometre. Each offer spells out exactly what it includes, so check it before you accept."
     },
     "meals": {
       "q": "Are the driver’s meals and accommodation included?",

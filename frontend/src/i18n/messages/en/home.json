@@ -1,14 +1,17 @@
 {
   "hero": {
-    "badge": "Trusted with 1200+ genuine reviews",
-    "title": "Sri Lanka car rentals <brand>with a driver</brand> who knows the island.",
-    "lead": "Licensed drivers, air-conditioned vehicles and itineraries built around your dates. Beaches, tea country, UNESCO cities, all on one fixed daily rate with no hidden extras.",
+    "badge": "SLTDA-licensed · {count}+ genuine reviews",
+    "title": "Compare Sri Lanka's private drivers. <brand>Book direct.</brand>",
+    "lead": "Sri Lanka's SLTDA-licensed driver comparison website. Get fixed quotes from private drivers, choose the one you like, and pay them directly, with no deposit.",
     "planTrip": "Plan my trip",
     "browse": "Browse vehicles & drivers",
     "statRate": "Daily rate from",
     "statRating": "Guest rating",
-    "statReply": "Reply time",
-    "statReplyValue": "< 1 hr"
+    "statReply": "First quote in",
+    "statReplyValue": "~9 min",
+    "getQuotes": "Get quotes from drivers",
+    "browseDrivers": "Browse {count}+ drivers",
+    "statLicensed": "Licensed drivers"
   },
   "form": {
     "title": "Get driver quotes in minutes",
@@ -27,7 +30,7 @@
   },
   "badges": {
     "sltda": "SLTDA Licensed drivers",
-    "coverage": "Island-wide coverage",
+    "payment": "No deposit · Pay your driver",
     "priceGuarantee": "Booked Price Guarantee",
     "support": "24/7 trip support"
   },
@@ -70,16 +73,18 @@
     "body": "No commission on top, no per-kilometre surprises. You see the full figure before you confirm, and you pay your driver directly.",
     "items": [
       "Driver fee, meals and accommodation",
-      "Fuel and 120–150 km per day island-wide",
-      "Full vehicle insurance and 24/7 support",
+      "Fuel, tolls and parking included",
+      "Passenger insurance verified for all vehicles",
       "Airport meet & greet on arrival day"
     ],
     "sampleTitle": "SAMPLE 6-DAY TRIP · 1–3 TRAVELLERS",
     "rowVehicle": "Vehicle & driver ($50 × 6 days)",
-    "rowFuel": "Fuel & 120–150 km/day",
+    "rowFuel": "Fuel, tolls & parking",
     "rowAirport": "Airport pick-up",
+    "rowInsurance": "Passenger insurance",
     "rowFee": "Platform booking fee",
     "included": "Included",
+    "verified": "Verified",
     "total": "Estimated total",
     "cta": "Price my own itinerary"
   },
@@ -95,7 +100,7 @@
     "intro": "Still unsure about something? Message us on WhatsApp at <phone>+94 76 3021 483</phone> and we usually reply within the hour.",
     "cost": {
       "q": "How much does a car with driver cost in Sri Lanka?",
-      "a": "Drivers set their own rates, so you'll see a range. Sedans typically start around $50 a day and large touring vans reach about $95. Most daily rates cover the vehicle, fuel, 120–150 km per day island-wide, and the driver's meals and accommodation, and each listing spells out exactly what's included. For a figure based on your own route and dates, use the trip cost calculator."
+      "a": "Drivers set their own rates, so you'll see a range. Sedans typically start around $50 a day and large touring vans reach about $95. Most daily rates cover the vehicle, fuel, and the driver's meals and accommodation, and each listing spells out exactly what's included. For a figure based on your own route and dates, use the trip cost calculator."
     },
     "free": {
       "q": "Is it free to book, and do I pay a deposit?",
