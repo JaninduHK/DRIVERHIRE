@@ -260,7 +260,8 @@ const HomePage = () => {
               </Link>
             </div>
             <dl className="mt-8 grid grid-cols-3 gap-[clamp(8px,2.5vw,14px)] border-t border-[#e4ece7] pt-[26px] text-center">
-              <HeroStat label={t('home.hero.statLicensed')} value={`${heroStats.licensed}+`} />
+              {/* Fixed figure set by the site owner (not counted from the directory). */}
+              <HeroStat label={t('home.hero.statLicensed')} value="75+" />
               <HeroStat label={t('home.hero.statRating')} value={heroStats.rating} suffix=" / 5" />
               <HeroStat label={t('home.hero.statReply')} value={t('home.hero.statReplyValue')} />
             </dl>
