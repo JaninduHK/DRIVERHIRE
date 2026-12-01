@@ -256,7 +256,7 @@ const HomePage = () => {
                 to="/drivers"
                 className="inline-flex items-center justify-center gap-2.5 rounded-[13px] border-[1.5px] border-[#dde4e1] bg-white px-6 py-[15px] text-[15.5px] font-bold text-ink transition hover:border-brand"
               >
-                {t('home.hero.browseDrivers', { count: heroStats.drivers })}
+                {t('home.hero.browseDrivers', { count: 75 })}
               </Link>
             </div>
             <dl className="mt-8 grid grid-cols-3 gap-[clamp(8px,2.5vw,14px)] border-t border-[#e4ece7] pt-[26px] text-center">
