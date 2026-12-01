@@ -14,6 +14,7 @@ const translatedPages = [
   ['about', 'routes/about.jsx'],
   ['get-quotes', 'routes/get-quotes.jsx'],
   ['blog', 'routes/blog.jsx'],
+  ['reviews', 'routes/reviews.jsx'],
   ['blog/:slug', 'routes/blog.$slug.jsx'],
   ['contact', 'routes/contact.jsx'],
   ['trip-cost-calculator', 'routes/trip-cost-calculator.jsx'],
@@ -77,6 +78,7 @@ export default [
   route('live-map', 'routes/live-map.jsx'),
 
   // Public marketing (server-rendered)
+  route('reviews', 'routes/reviews.jsx'),
   route('about', 'routes/about.jsx'),
   // Server-rendered and indexable: the quote form sits inside a real content page.
   route('get-quotes', 'routes/get-quotes.jsx'),

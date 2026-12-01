@@ -72,3 +72,18 @@ export const submitReviewFromToken = async (token, { rating, title, comment, ima
   }
   return safeJson(response);
 };
+
+// All approved reviews for the /reviews page: paging, filters and the rating summary.
+// params: { page, limit, rating, photos, driver, sort }
+export const fetchPublicReviews = async (params = {}) => {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '' && value !== false) query.set(key, String(value));
+  });
+  const response = await fetch(`${REVIEWS_BASE_URL}?${query.toString()}`, { method: 'GET' });
+  if (!response.ok) {
+    const payload = await safeJson(response);
+    throw new Error(localizeServerMessage(payload?.message || 'Unable to load reviews.'));
+  }
+  return safeJson(response);
+};

@@ -3,7 +3,7 @@ import Review, { REVIEW_STATUS } from '../models/Review.js';
 import Booking, { BOOKING_STATUS } from '../models/Booking.js';
 import Vehicle, { VEHICLE_STATUS } from '../models/Vehicle.js';
 import User, { DRIVER_STATUS, USER_ROLES } from '../models/User.js';
-import { mapAssetUrls } from '../utils/assetUtils.js';
+import { mapAssetUrls, buildAssetUrl } from '../utils/assetUtils.js';
 import { uploadImage, generateUniqueFilename, deleteMultipleAssets } from '../services/cloudinaryService.js';
 import { hashReviewToken } from '../services/reviewRequestService.js';
 
@@ -408,6 +408,120 @@ export const listLatestReviews = async (req, res) => {
     return res.json({ reviews: shaped });
   } catch (error) {
     console.error('List latest reviews error:', error);
+    return res.status(500).json({ message: 'Unable to load reviews.' });
+  }
+};
+
+// Public: every approved review for the /reviews page, newest first, with paging,
+// filters and the overall rating summary. Only reviews of approved, active
+// drivers are listed, so every driver link on the page leads to a live profile.
+//   ?page=1&limit=12&rating=5&photos=1&driver=<id>&sort=newest|oldest|highest|lowest
+const REVIEW_SORTS = {
+  newest: { sortDate: -1, _id: -1 },
+  oldest: { sortDate: 1, _id: 1 },
+  highest: { rating: -1, sortDate: -1, _id: -1 },
+  lowest: { rating: 1, sortDate: -1, _id: -1 },
+};
+
+export const listPublicReviews = async (req, res) => {
+  // Up to 60 so a shared ?page=5 link can render pages 1-5 at once.
+  const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 12, 1), 60);
+  const page = Math.min(Math.max(Number.parseInt(req.query.page, 10) || 1, 1), 500);
+  const rating = coerceRating(req.query.rating);
+  const withPhotos = ['1', 'true', 'yes'].includes(String(req.query.photos || '').toLowerCase());
+  const sortKey = REVIEW_SORTS[req.query.sort] ? req.query.sort : 'newest';
+  const driverFilter = mongoose.isValidObjectId(req.query.driver) ? String(req.query.driver) : null;
+
+  try {
+    const drivers = await User.find({
+      role: USER_ROLES.DRIVER,
+      driverStatus: DRIVER_STATUS.APPROVED,
+      deletedAt: null,
+    })
+      .select('name profilePhoto')
+      .lean();
+    const driverIds = drivers.map((driver) => driver._id);
+    const base = { status: REVIEW_STATUS.APPROVED, driver: { $in: driverIds } };
+
+    const match = { ...base };
+    if (driverFilter) match.driver = new mongoose.Types.ObjectId(driverFilter);
+    if (rating !== null) match.rating = rating;
+    if (withPhotos) match['images.0'] = { $exists: true };
+    if (driverFilter && !driverIds.some((id) => id.toString() === driverFilter)) {
+      match.driver = { $in: [] };
+    }
+
+    const [summary, perDriver, total, rows] = await Promise.all([
+      Review.aggregate([
+        { $match: base },
+        {
+          $group: {
+            _id: '$rating',
+            count: { $sum: 1 },
+            withPhotos: { $sum: { $cond: [{ $gt: [{ $size: { $ifNull: ['$images', []] } }, 0] }, 1, 0] } },
+          },
+        },
+      ]),
+      Review.aggregate([{ $match: base }, { $group: { _id: '$driver', count: { $sum: 1 } } }]),
+      Review.countDocuments(match),
+      Review.aggregate([
+        { $match: match },
+        { $addFields: { sortDate: { $ifNull: ['$reviewDate', { $ifNull: ['$publishedAt', '$createdAt'] }] } } },
+        { $sort: REVIEW_SORTS[sortKey] },
+        { $skip: (page - 1) * limit },
+        { $limit: limit },
+      ]),
+    ]);
+
+    await Review.populate(rows, { path: 'vehicle', select: 'model' });
+    const driverById = new Map(drivers.map((driver) => [driver._id.toString(), driver]));
+
+    const breakdown = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+    let count = 0;
+    let sum = 0;
+    let photoCount = 0;
+    summary.forEach((entry) => {
+      const stars = Math.min(5, Math.max(1, Math.round(entry._id || 0)));
+      breakdown[stars] += entry.count;
+      count += entry.count;
+      sum += (entry._id || 0) * entry.count;
+      photoCount += entry.withPhotos;
+    });
+
+    const reviews = rows.map((review) => {
+      const driver = driverById.get(String(review.driver));
+      return {
+        ...shapePublicReview(review),
+        images: mapAssetUrls(Array.isArray(review.images) ? review.images : [], req),
+        vehicle: review.vehicle?.model ? { id: review.vehicle._id.toString(), model: review.vehicle.model } : null,
+        driver: driver
+          ? { id: driver._id.toString(), name: driver.name, profilePhoto: buildAssetUrl(driver.profilePhoto, req) || '' }
+          : null,
+      };
+    });
+
+    const reviewDrivers = perDriver
+      .map((entry) => ({ driver: driverById.get(String(entry._id)), count: entry.count }))
+      .filter((entry) => entry.driver)
+      .map((entry) => ({ id: entry.driver._id.toString(), name: entry.driver.name, count: entry.count }))
+      .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
+
+    return res.json({
+      reviews,
+      page,
+      limit,
+      total,
+      pages: Math.max(1, Math.ceil(total / limit)),
+      summary: {
+        count,
+        average: count ? Math.round((sum / count) * 100) / 100 : 0,
+        breakdown,
+        withPhotos: photoCount,
+      },
+      drivers: reviewDrivers,
+    });
+  } catch (error) {
+    console.error('List public reviews error:', error);
     return res.status(500).json({ message: 'Unable to load reviews.' });
   }
 };

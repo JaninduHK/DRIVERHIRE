@@ -31,13 +31,15 @@
   },
   "footer": {
     "homeLabel": "Car with Driver – Startseite",
-    "tagline": "Geprüfte Fahrer und moderne Fahrzeuge für Reisende, die Sri Lanka entdecken. Fünf-Sterne-Reisen, inselweit.",
+    "tagline": "Sri Lankas Vergleichswebsite für SLTDA-lizenzierte Fahrer. Vergleichen Sie Angebote lokaler Privatfahrer, buchen Sie direkt und zahlen Sie bei Ankunft. Keine Buchungsgebühr.",
     "travellers": "Reisende",
+    "quickLinks": "Schnellzugriff",
     "drivers": "Fahrer",
     "help": "Hilfe",
     "browseVehicles": "Fahrzeuge ansehen",
-    "featuredDrivers": "Empfohlene Fahrer",
-    "myQuoteRequests": "Meine Angebotsanfragen",
+    "featuredDrivers": "Fahrer ansehen",
+    "driverTypes": "Arten von Fahrern",
+    "myQuoteRequests": "Meine Anfragen",
     "chatMessages": "Chat-Nachrichten",
     "applyAsDriver": "Als Fahrer bewerben",
     "driverGuide": "Leitfaden für Fahrer",
@@ -50,7 +52,8 @@
     "rights": "Alle Rechte vorbehalten.",
     "about": "Über uns",
     "blog": "Blog",
-    "contact": "Kontakt"
+    "contact": "Kontakt",
+    "reviews": "Fahrerbewertungen"
   },
   "language": {
     "choose": "Sprache wählen"

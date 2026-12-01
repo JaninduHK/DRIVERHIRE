@@ -440,7 +440,7 @@ const TownSelect = ({ value, options, onChange, variant }) => {
   return (
     <div className={`relative flex-shrink-0 ${chip ? `h-[38px] rounded-full ${active ? 'bg-brand' : 'border-[1.5px] border-[#e2e8ea] bg-white'}` : ''}`}>
       <MapPin className={`pointer-events-none absolute top-1/2 h-[14px] w-[14px] -translate-y-1/2 ${chip ? 'left-3' : 'left-3.5'} ${chip && active ? 'text-white' : 'text-brand'}`} strokeWidth={2.2} />
-      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={t('drivers.filters.basedIn')} className={selectCls}>
+      <select value={value} onChange={(e) => onChange(e.target.value)} aria-label={t('drivers.filters.basedIn')} className={`select-own-arrow ${selectCls}`}>
         <option value="">{t('drivers.chips.anyLocation')}</option>
         {options.map((option) => (
           <option key={option.slug} value={option.slug}>{option.name} ({option.count})</option>

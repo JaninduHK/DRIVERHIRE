@@ -11,6 +11,7 @@ const staticEntries = [
   { path: '/vehicles', changefreq: 'daily', priority: '0.9' },
   { path: '/live-map', changefreq: 'daily', priority: '0.8' },
   { path: '/get-quotes', changefreq: 'weekly', priority: '0.8' },
+  { path: '/reviews', changefreq: 'daily', priority: '0.7' },
   { path: '/blog', changefreq: 'weekly', priority: '0.7' },
   { path: '/blog/tourist-driver-vs-chauffeur-guide-vs-national-guide', changefreq: 'monthly', priority: '0.6' },
   { path: '/blog/is-it-safe-to-hire-a-private-driver-in-sri-lanka', changefreq: 'monthly', priority: '0.6' },

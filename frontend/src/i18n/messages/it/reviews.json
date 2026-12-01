@@ -14,5 +14,40 @@
   "empty": "Ancora nessuna recensione. Sii il primo a esplorare lo Sri Lanka con {name} e a raccontare la tua storia.",
   "traveller": "Viaggiatore",
   "recentTrip": "Viaggio recente",
-  "showMore": "Mostra altre recensioni"
+  "showMore": "Mostra altre recensioni",
+  "page": {
+    "eyebrow": "Recensioni dei viaggiatori",
+    "title": "Cosa dicono i viaggiatori dei nostri autisti",
+    "lead": "Ogni recensione viene da un viaggiatore che ha esplorato lo Sri Lanka con un autista trovato su Car with Driver LK. Leggi le loro esperienze e scrivi direttamente all'autista.",
+    "basedOn": "{count} recensioni",
+    "withPhotos": "{count} con foto",
+    "stars": {
+      "one": "{count} stella",
+      "other": "{count} stelle"
+    },
+    "ratingLabel": "Valutato {rating} su 5",
+    "filters": "Filtri",
+    "rating": "Valutazione",
+    "allRatings": "Tutte",
+    "photosOnly": "Con foto",
+    "driverFilter": "Autista",
+    "allDrivers": "Tutti gli autisti",
+    "sort": "Ordina per",
+    "sortNewest": "Più recenti",
+    "sortOldest": "Meno recenti",
+    "sortHighest": "Valutazione più alta",
+    "sortLowest": "Valutazione più bassa",
+    "reset": "Azzera i filtri",
+    "showing": "{shown} di {total}",
+    "loadMore": "Carica altre recensioni",
+    "loading": "Caricamento…",
+    "empty": "Nessuna recensione corrisponde a questi filtri.",
+    "error": "Non è stato possibile caricare le recensioni. Riprova tra un momento.",
+    "driver": "Autista",
+    "trip": "Viaggio {date}",
+    "photo": "Foto {n} dalla recensione di {name}",
+    "close": "Chiudi",
+    "ctaTitle": "Pronto a pianificare il tuo viaggio?",
+    "ctaBody": "Indica date e percorso e gli autisti rispondono con preventivi fissi. Richiesta gratuita, nessun costo di prenotazione."
+  }
 }

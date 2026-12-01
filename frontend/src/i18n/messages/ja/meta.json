@@ -73,5 +73,9 @@
     "checkout": "予約手続き | Car with Driver LK",
     "offer": "旅行の見積もり | Car with Driver LK",
     "review": "レビューを書く | Car with Driver LK"
+  },
+  "reviews": {
+    "title": "スリランカの個人ドライバーのレビュー | Car with Driver LK",
+    "description": "Car with Driver LKの個人ドライバーとスリランカを旅した旅行者のレビュー{count}件。評価、ドライバー、写真で絞り込めます。"
   }
 }

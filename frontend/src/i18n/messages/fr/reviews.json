@@ -14,5 +14,40 @@
   "empty": "Pas encore d'avis. Soyez le premier à découvrir le Sri Lanka avec {name} et à partager votre histoire.",
   "traveller": "Voyageur",
   "recentTrip": "Voyage récent",
-  "showMore": "Voir plus d'avis"
+  "showMore": "Voir plus d'avis",
+  "page": {
+    "eyebrow": "Avis de voyageurs",
+    "title": "Ce que les voyageurs disent de nos chauffeurs",
+    "lead": "Chaque avis vient d'un voyageur qui a découvert le Sri Lanka avec un chauffeur trouvé sur Car with Driver LK. Lisez leurs récits, puis écrivez directement au chauffeur.",
+    "basedOn": "{count} avis",
+    "withPhotos": "{count} avec photos",
+    "stars": {
+      "one": "{count} étoile",
+      "other": "{count} étoiles"
+    },
+    "ratingLabel": "Noté {rating} sur 5",
+    "filters": "Filtres",
+    "rating": "Note",
+    "allRatings": "Toutes",
+    "photosOnly": "Avec photos",
+    "driverFilter": "Chauffeur",
+    "allDrivers": "Tous les chauffeurs",
+    "sort": "Trier par",
+    "sortNewest": "Plus récents",
+    "sortOldest": "Plus anciens",
+    "sortHighest": "Mieux notés",
+    "sortLowest": "Moins bien notés",
+    "reset": "Effacer les filtres",
+    "showing": "{shown} sur {total} affichés",
+    "loadMore": "Voir plus d'avis",
+    "loading": "Chargement…",
+    "empty": "Aucun avis ne correspond à ces filtres.",
+    "error": "Impossible de charger les avis pour le moment. Réessayez dans un instant.",
+    "driver": "Chauffeur",
+    "trip": "Voyage {date}",
+    "photo": "Photo {n} de l'avis de {name}",
+    "close": "Fermer",
+    "ctaTitle": "Prêt à préparer votre voyage ?",
+    "ctaBody": "Indiquez vos dates et votre itinéraire, et les chauffeurs répondent avec des devis fixes. Demande gratuite, sans frais de réservation."
+  }
 }

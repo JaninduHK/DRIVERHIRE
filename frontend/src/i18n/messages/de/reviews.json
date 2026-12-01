@@ -14,5 +14,40 @@
   "empty": "Noch keine Bewertungen. Entdecken Sie als Erste(r) Sri Lanka mit {name} und teilen Sie Ihre Geschichte.",
   "traveller": "Reisende(r)",
   "recentTrip": "Kürzliche Reise",
-  "showMore": "Weitere Bewertungen anzeigen"
+  "showMore": "Weitere Bewertungen anzeigen",
+  "page": {
+    "eyebrow": "Bewertungen von Reisenden",
+    "title": "Was Reisende über unsere Fahrer sagen",
+    "lead": "Jede Bewertung stammt von Reisenden, die Sri Lanka mit einem Fahrer von Car with Driver LK erkundet haben. Lesen Sie ihre Erfahrungen und schreiben Sie dem Fahrer direkt.",
+    "basedOn": "{count} Bewertungen",
+    "withPhotos": "{count} mit Fotos",
+    "stars": {
+      "one": "{count} Stern",
+      "other": "{count} Sterne"
+    },
+    "ratingLabel": "Mit {rating} von 5 bewertet",
+    "filters": "Filter",
+    "rating": "Bewertung",
+    "allRatings": "Alle",
+    "photosOnly": "Mit Fotos",
+    "driverFilter": "Fahrer",
+    "allDrivers": "Alle Fahrer",
+    "sort": "Sortieren nach",
+    "sortNewest": "Neueste zuerst",
+    "sortOldest": "Älteste zuerst",
+    "sortHighest": "Beste Bewertung",
+    "sortLowest": "Niedrigste Bewertung",
+    "reset": "Filter zurücksetzen",
+    "showing": "{shown} von {total} angezeigt",
+    "loadMore": "Weitere Bewertungen laden",
+    "loading": "Wird geladen…",
+    "empty": "Keine Bewertungen passen zu diesen Filtern.",
+    "error": "Die Bewertungen konnten gerade nicht geladen werden. Bitte versuchen Sie es gleich noch einmal.",
+    "driver": "Fahrer",
+    "trip": "Reise {date}",
+    "photo": "Foto {n} aus der Bewertung von {name}",
+    "close": "Schließen",
+    "ctaTitle": "Bereit, Ihre eigene Reise zu planen?",
+    "ctaBody": "Nennen Sie uns Reisedaten und Route, und Fahrer antworten mit festen Angeboten. Kostenlose Anfrage, keine Buchungsgebühr."
+  }
 }

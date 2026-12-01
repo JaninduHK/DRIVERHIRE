@@ -31,13 +31,15 @@
   },
   "footer": {
     "homeLabel": "Car with Driver ホーム",
-    "tagline": "スリランカを旅する方のための、審査済みのドライバーと最新の車両。島内全域で五つ星の旅を。",
+    "tagline": "SLTDA認可ドライバーを比較できるスリランカのサイトです。地元の個人ドライバーの見積もりを比較し、直接予約して到着時にお支払い。予約手数料なし。",
     "travellers": "旅行者の方",
+    "quickLinks": "クイックリンク",
     "drivers": "ドライバーの方",
     "help": "ヘルプ",
     "browseVehicles": "車両を見る",
-    "featuredDrivers": "おすすめのドライバー",
-    "myQuoteRequests": "マイ見積もり依頼",
+    "featuredDrivers": "ドライバーを探す",
+    "driverTypes": "ドライバーの種類",
+    "myQuoteRequests": "マイ依頼",
     "chatMessages": "チャットメッセージ",
     "applyAsDriver": "ドライバーとして応募",
     "driverGuide": "ドライバーガイド",
@@ -50,7 +52,8 @@
     "rights": "無断転載を禁じます。",
     "about": "会社概要",
     "blog": "ブログ",
-    "contact": "お問い合わせ"
+    "contact": "お問い合わせ",
+    "reviews": "ドライバーのレビュー"
   },
   "language": {
     "choose": "言語を選択"

@@ -474,9 +474,14 @@ const HomePage = () => {
       <section id="reviews" className="border-y border-[#e6f0ea] bg-[#f1f9f4]">
         <div className="mx-auto max-w-[1200px] px-[clamp(18px,4vw,40px)] py-[clamp(44px,5vw,78px)]">
           <Eyebrow tone="brand-dark">{t('home.reviews.eyebrow')}</Eyebrow>
-          <h2 className="mt-3 max-w-[720px] text-[clamp(25px,3vw,36px)] font-extrabold leading-[1.15] tracking-[-.02em]">
-            {t('home.reviews.title')}
-          </h2>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="mt-3 max-w-[720px] text-[clamp(25px,3vw,36px)] font-extrabold leading-[1.15] tracking-[-.02em]">
+              {t('home.reviews.title')}
+            </h2>
+            <Link to="/reviews" className="inline-flex items-center gap-1.5 text-[14.5px] font-extrabold text-brand-dark hover:underline">
+              {t('home.reviews.seeAll')} <ArrowIcon stroke="currentColor" />
+            </Link>
+          </div>
           <div className="mt-8 grid grid-cols-1 gap-[clamp(14px,2vw,22px)] sm:grid-cols-2 lg:grid-cols-3">
             {reviewState.loading ? (
               skeletons.map((s) => <CardSkeleton key={s} />)

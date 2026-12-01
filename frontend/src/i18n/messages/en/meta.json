@@ -73,5 +73,9 @@
     "checkout": "Checkout | Car with Driver LK",
     "offer": "Your trip offer | Car with Driver LK",
     "review": "Leave a review | Car with Driver LK"
+  },
+  "reviews": {
+    "title": "Traveller Reviews of Sri Lanka Private Drivers | Car with Driver LK",
+    "description": "Read {count} reviews from travellers who toured Sri Lanka with private drivers from Car with Driver LK. Filter by rating, driver and photos."
   }
 }

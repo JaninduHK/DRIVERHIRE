@@ -14,5 +14,40 @@
   "empty": "No reviews yet. Be the first to explore Sri Lanka with {name} and share your story.",
   "traveller": "Traveller",
   "recentTrip": "Recent trip",
-  "showMore": "Show more reviews"
+  "showMore": "Show more reviews",
+  "page": {
+    "eyebrow": "Traveller reviews",
+    "title": "What travellers say about our drivers",
+    "lead": "Every review comes from a traveller who explored Sri Lanka with a driver they found on Car with Driver LK. Read their stories, then message the driver directly.",
+    "basedOn": "{count} reviews",
+    "withPhotos": "{count} with photos",
+    "stars": {
+      "one": "{count} star",
+      "other": "{count} stars"
+    },
+    "ratingLabel": "Rated {rating} out of 5",
+    "filters": "Filters",
+    "rating": "Rating",
+    "allRatings": "All",
+    "photosOnly": "With photos",
+    "driverFilter": "Driver",
+    "allDrivers": "All drivers",
+    "sort": "Sort by",
+    "sortNewest": "Newest first",
+    "sortOldest": "Oldest first",
+    "sortHighest": "Highest rated",
+    "sortLowest": "Lowest rated",
+    "reset": "Clear filters",
+    "showing": "Showing {shown} of {total}",
+    "loadMore": "Load more reviews",
+    "loading": "Loading…",
+    "empty": "No reviews match these filters.",
+    "error": "Reviews could not be loaded right now. Please try again in a moment.",
+    "driver": "Driver",
+    "trip": "Trip {date}",
+    "photo": "Photo {n} from {name}'s review",
+    "close": "Close",
+    "ctaTitle": "Ready to plan your own trip?",
+    "ctaBody": "Tell us your dates and route, and drivers reply with fixed quotes. Free to request, no booking fee."
+  }
 }

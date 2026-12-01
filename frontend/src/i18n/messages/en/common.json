@@ -31,13 +31,15 @@
   },
   "footer": {
     "homeLabel": "Car with Driver home",
-    "tagline": "Vetted drivers and modern vehicles for travellers exploring Sri Lanka. Five-star journeys, island-wide.",
+    "tagline": "Sri Lanka's SLTDA-licensed driver comparison website. Compare quotes from local private drivers, book direct and pay on arrival. No booking fee.",
     "travellers": "Travellers",
+    "quickLinks": "Quick Links",
     "drivers": "Drivers",
     "help": "Help",
     "browseVehicles": "Browse Vehicles",
-    "featuredDrivers": "Featured Drivers",
-    "myQuoteRequests": "My Quote Requests",
+    "featuredDrivers": "Browse Drivers",
+    "driverTypes": "Types of Drivers",
+    "myQuoteRequests": "My Requests",
     "chatMessages": "Chat Messages",
     "applyAsDriver": "Apply as a Driver",
     "driverGuide": "Driver Guide",
@@ -50,7 +52,8 @@
     "rights": "All rights reserved.",
     "about": "About",
     "blog": "Blog",
-    "contact": "Contact"
+    "contact": "Contact",
+    "reviews": "Driver Reviews"
   },
   "language": {
     "choose": "Choose language"

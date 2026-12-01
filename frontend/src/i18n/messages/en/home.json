@@ -92,7 +92,8 @@
     "eyebrow": "Guest stories",
     "title": "4.9 out of 5 across driver-guided trips",
     "error": "Unable to load reviews.",
-    "empty": "Be the first to share your journey. <link>Plan your trip</link>."
+    "empty": "Be the first to share your journey. <link>Plan your trip</link>.",
+    "seeAll": "Read all reviews"
   },
   "faq": {
     "eyebrow": "FAQ",

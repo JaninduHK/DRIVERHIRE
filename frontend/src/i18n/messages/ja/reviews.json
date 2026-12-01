@@ -11,5 +11,39 @@
   "empty": "まだレビューはありません。{name}と一緒に最初にスリランカを巡り、体験をシェアしてください。",
   "traveller": "旅行者",
   "recentTrip": "最近の旅行",
-  "showMore": "レビューをもっと見る"
+  "showMore": "レビューをもっと見る",
+  "page": {
+    "eyebrow": "旅行者のレビュー",
+    "title": "旅行者が語る私たちのドライバー",
+    "lead": "すべてのレビューは、Car with Driver LKで見つけたドライバーとスリランカを旅した旅行者によるものです。体験談を読んで、ドライバーに直接メッセージを送りましょう。",
+    "basedOn": "レビュー{count}件",
+    "withPhotos": "写真付き{count}件",
+    "stars": {
+      "other": "星{count}"
+    },
+    "ratingLabel": "5段階中{rating}の評価",
+    "filters": "絞り込み",
+    "rating": "評価",
+    "allRatings": "すべて",
+    "photosOnly": "写真付き",
+    "driverFilter": "ドライバー",
+    "allDrivers": "すべてのドライバー",
+    "sort": "並び替え",
+    "sortNewest": "新しい順",
+    "sortOldest": "古い順",
+    "sortHighest": "評価の高い順",
+    "sortLowest": "評価の低い順",
+    "reset": "絞り込みを解除",
+    "showing": "{total}件中{shown}件を表示",
+    "loadMore": "レビューをさらに表示",
+    "loading": "読み込み中…",
+    "empty": "条件に合うレビューはありません。",
+    "error": "現在レビューを読み込めません。しばらくしてからもう一度お試しください。",
+    "driver": "ドライバー",
+    "trip": "旅行 {date}",
+    "photo": "{name}さんのレビューの写真{n}",
+    "close": "閉じる",
+    "ctaTitle": "あなたの旅を計画しませんか？",
+    "ctaBody": "日程とルートを伝えるだけで、ドライバーから固定料金の見積もりが届きます。依頼は無料、予約手数料なし。"
+  }
 }

@@ -37,6 +37,7 @@ const LOCALIZED_PATTERNS = [
   /^\/about$/,
   /^\/contact$/,
   /^\/blog(\/[^/]+)?$/,
+  /^\/reviews$/,
   /^\/terms$/,
   /^\/privacy-policy$/,
   /^\/dashboard$/,

@@ -73,5 +73,9 @@
     "checkout": "Réservation | Car with Driver LK",
     "offer": "Votre offre de voyage | Car with Driver LK",
     "review": "Laisser un avis | Car with Driver LK"
+  },
+  "reviews": {
+    "title": "Avis sur les chauffeurs privés au Sri Lanka | Car with Driver LK",
+    "description": "Lisez {count} avis de voyageurs qui ont visité le Sri Lanka avec des chauffeurs privés de Car with Driver LK. Filtrez par note, chauffeur et photos."
   }
 }

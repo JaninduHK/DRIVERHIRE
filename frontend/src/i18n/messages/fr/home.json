@@ -92,7 +92,8 @@
     "eyebrow": "Récits de voyageurs",
     "title": "4,9 sur 5 pour les voyages avec chauffeur-guide",
     "error": "Impossible de charger les avis.",
-    "empty": "Soyez le premier à partager votre voyage. <link>Planifiez votre voyage</link>."
+    "empty": "Soyez le premier à partager votre voyage. <link>Planifiez votre voyage</link>.",
+    "seeAll": "Lire tous les avis"
   },
   "faq": {
     "eyebrow": "FAQ",

@@ -79,6 +79,7 @@ const isWidePublic = (pathname) =>
   pathname === '/drivers' ||
   pathname === '/live-map' ||
   pathname === '/blog' ||
+  pathname === '/reviews' ||
   pathname === '/get-quotes' ||
   pathname === '/trip-cost-calculator' ||
   pathname.startsWith('/vehicles/') ||

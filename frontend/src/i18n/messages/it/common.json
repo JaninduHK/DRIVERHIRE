@@ -31,13 +31,15 @@
   },
   "footer": {
     "homeLabel": "Home di Car with Driver",
-    "tagline": "Autisti selezionati e veicoli moderni per chi viaggia alla scoperta dello Sri Lanka. Viaggi a cinque stelle, in tutta l'isola.",
+    "tagline": "Il sito per confrontare autisti con licenza SLTDA in Sri Lanka. Confronta i preventivi di autisti privati locali, prenota direttamente e paga all'arrivo. Nessun costo di prenotazione.",
     "travellers": "Viaggiatori",
+    "quickLinks": "Link rapidi",
     "drivers": "Autisti",
     "help": "Assistenza",
     "browseVehicles": "Sfoglia i veicoli",
-    "featuredDrivers": "Autisti in evidenza",
-    "myQuoteRequests": "Le mie richieste di preventivo",
+    "featuredDrivers": "Sfoglia gli autisti",
+    "driverTypes": "Tipi di autisti",
+    "myQuoteRequests": "Le mie richieste",
     "chatMessages": "Messaggi in chat",
     "applyAsDriver": "Candidati come autista",
     "driverGuide": "Guida per autisti",
@@ -50,7 +52,8 @@
     "rights": "Tutti i diritti riservati.",
     "about": "Chi siamo",
     "blog": "Blog",
-    "contact": "Contatti"
+    "contact": "Contatti",
+    "reviews": "Recensioni degli autisti"
   },
   "language": {
     "choose": "Scegli la lingua"

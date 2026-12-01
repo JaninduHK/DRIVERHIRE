@@ -83,5 +83,9 @@
     "checkout": "Оформление бронирования | Car with Driver LK",
     "offer": "Ваше предложение поездки | Car with Driver LK",
     "review": "Оставить отзыв | Car with Driver LK"
+  },
+  "reviews": {
+    "title": "Отзывы о частных водителях на Шри-Ланке | Car with Driver LK",
+    "description": "Читайте {count} отзывов путешественников, объездивших Шри-Ланку с частными водителями Car with Driver LK. Фильтр по оценке, водителю и фото."
   }
 }

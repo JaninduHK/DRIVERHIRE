@@ -31,13 +31,15 @@
   },
   "footer": {
     "homeLabel": "Accueil Car with Driver",
-    "tagline": "Des chauffeurs contrôlés et des véhicules modernes pour les voyageurs qui découvrent le Sri Lanka. Des voyages cinq étoiles, dans toute l'île.",
+    "tagline": "Le site de comparaison de chauffeurs sous licence SLTDA au Sri Lanka. Comparez les devis de chauffeurs privés locaux, réservez en direct et payez à l'arrivée. Aucuns frais de réservation.",
     "travellers": "Voyageurs",
+    "quickLinks": "Liens rapides",
     "drivers": "Chauffeurs",
     "help": "Aide",
     "browseVehicles": "Voir les véhicules",
-    "featuredDrivers": "Chauffeurs à la une",
-    "myQuoteRequests": "Mes demandes de devis",
+    "featuredDrivers": "Voir les chauffeurs",
+    "driverTypes": "Types de chauffeurs",
+    "myQuoteRequests": "Mes demandes",
     "chatMessages": "Messages du chat",
     "applyAsDriver": "Devenir chauffeur partenaire",
     "driverGuide": "Guide du chauffeur",
@@ -50,7 +52,8 @@
     "rights": "Tous droits réservés.",
     "about": "À propos",
     "blog": "Blog",
-    "contact": "Contact"
+    "contact": "Contact",
+    "reviews": "Avis sur les chauffeurs"
   },
   "language": {
     "choose": "Choisir la langue"
