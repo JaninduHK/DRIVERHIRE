@@ -50,13 +50,21 @@ const scoreOf = (driver) => {
 };
 
 // FNV-1a: a cheap, stable hash so each driver gets a different position each day
-// without needing to store anything.
+// without needing to store anything. FNV-1a alone barely changes its high bits
+// when only the last characters differ (the day number), which kept the daily
+// order almost identical day after day; the murmur3 finaliser below mixes every
+// input bit into every output bit so each day gives a genuinely new shuffle.
 const hash = (value) => {
   let out = 2166136261;
   for (let i = 0; i < value.length; i += 1) {
     out ^= value.charCodeAt(i);
     out = Math.imul(out, 16777619);
   }
+  out ^= out >>> 16;
+  out = Math.imul(out, 0x85ebca6b);
+  out ^= out >>> 13;
+  out = Math.imul(out, 0xc2b2ae35);
+  out ^= out >>> 16;
   return out >>> 0;
 };
 

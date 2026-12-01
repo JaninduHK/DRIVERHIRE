@@ -13,6 +13,7 @@ import { calculateClassEstimates, calculateInclusionRates, priceFormatter } from
 import { LICENSE_BADGE_STYLES } from '../constants/driverLicense.js';
 import { LicenseIconBadge, LicenseTypeChip } from '../components/LicenseBadge.jsx';
 import { PromiseBadges } from '../components/PromiseBadges.jsx';
+import { AutoGrowTextarea } from '../components/AutoGrowTextarea.jsx';
 
 const REQUESTS_PATH = '/dashboard?tab=requests';
 const MESSAGE_MAX_LENGTH = 2000; // matches TourBrief.message's maxlength in backend/models/TourBrief.js
@@ -387,14 +388,14 @@ const GetQuotes = () => {
 
                   <label className="block">
                     <span className={labelCls}>{t('getQuotes.form.notes')}</span>
-                    <textarea
+                    <AutoGrowTextarea
                       rows="4"
                       required
                       maxLength={MESSAGE_MAX_LENGTH}
                       value={form.message}
                       onChange={setField('message')}
                       placeholder={t('getQuotes.form.notesPlaceholder')}
-                      className={`${inputCls} resize-y leading-[1.5]`}
+                      className={`${inputCls} resize-none leading-[1.5]`}
                     />
                     <span className="mt-1.5 flex items-start justify-between gap-2 text-[11.5px] leading-[1.5] text-muted-soft">
                       <span>

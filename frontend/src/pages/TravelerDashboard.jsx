@@ -70,6 +70,7 @@ import BriefRequestBubble from '../components/BriefRequestBubble.jsx';
 import MessageMeta from '../components/MessageMeta.jsx';
 import { offerExpiryNotice, offerExpiryClass } from '../lib/offerExpiry.js';
 import { translateLicenseType } from '../i18n/labels.js';
+import { AutoGrowTextarea } from '../components/AutoGrowTextarea.jsx';
 
 const NAV_ITEMS = [
   { id: 'overview', icon: User2 },
@@ -2520,7 +2521,7 @@ const TravelerRequests = ({ onMenu, travelerName, briefsState, onReload, onCreat
             </div>
             <div>
               <label className={labelCls}>{t('dash.requests.form.details')}</label>
-              <textarea name="message" rows={4} value={formState.message} onChange={handleFieldChange} placeholder={t('dash.requests.form.detailsPlaceholder')} className="mt-1 w-full rounded-xl border-[1.5px] border-[#e2e8ea] bg-white px-3 py-2.5 text-sm text-ink placeholder:text-[#adb8c0] focus:border-brand focus:outline-none" required />
+              <AutoGrowTextarea name="message" rows={4} value={formState.message} onChange={handleFieldChange} placeholder={t('dash.requests.form.detailsPlaceholder')} className="mt-1 w-full resize-none rounded-xl border-[1.5px] border-[#e2e8ea] bg-white px-3 py-2.5 text-sm text-ink placeholder:text-[#adb8c0] focus:border-brand focus:outline-none" required />
               <span className="mt-1.5 block text-[11.5px] leading-[1.5] text-muted-soft">
                 {t('dash.requests.form.noContact')}
               </span>

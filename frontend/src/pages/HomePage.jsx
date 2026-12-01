@@ -14,6 +14,7 @@ import { LicenseIconBadge, LicenseTypeChip } from '../components/LicenseBadge.js
 import { savePendingBrief } from '../lib/pendingBrief.js';
 import { afterTracking, trackQuoteFormStart, trackQuoteFormSubmit } from '../lib/analytics.js';
 import { PromiseBadges } from '../components/PromiseBadges.jsx';
+import { AutoGrowTextarea } from '../components/AutoGrowTextarea.jsx';
 const REQUESTS_PATH = '/dashboard?tab=requests';
 
 // ---------- helpers ----------
@@ -323,12 +324,12 @@ const HomePage = () => {
                 <span className="mb-1.5 flex items-center justify-between gap-2 text-xs font-bold text-muted">
                   {t('home.form.notes')} <span className="font-semibold text-[#a3b0bb]">{t('home.form.optional')}</span>
                 </span>
-                <textarea
+                <AutoGrowTextarea
                   rows="3"
                   value={form.notes}
                   onChange={setField('notes')}
                   placeholder={t('home.form.notesPlaceholder')}
-                  className={`${inputCls} resize-y leading-[1.5]`}
+                  className={`${inputCls} resize-none leading-[1.5]`}
                 />
               </label>
               <button
