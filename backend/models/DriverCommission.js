@@ -90,6 +90,12 @@ const driverCommissionSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    // Day of the month (Sri Lanka time) of the last reminder in the series before
+    // the deadline (3rd, 5th, 7th, 9th), so each one goes out once.
+    freezeWarningLastDay: {
+      type: Number,
+      default: 0,
+    },
   },
   {
     timestamps: true,

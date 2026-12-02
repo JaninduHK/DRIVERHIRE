@@ -6,8 +6,8 @@
 // listings (see utils/messagingSuspension.js and the listing queries). The freeze
 // lifts as soon as every overdue month is paid or an admin grants extra time.
 //
-// Emails: one-time rule announcement, a warning on the 7th, a final notice on the
-// 10th, a "frozen" notice, a reminder every few days while frozen, and an
+// Emails: one-time rule announcement, reminders on the 3rd, 5th, 7th and 9th (after
+// the "commission due" email on the 1st), a final notice on the 10th, a "frozen" notice, a reminder every few days while frozen, and an
 // "active again" notice. Each is guarded by a timestamp so hourly ticks never repeat it.
 import Booking, { BOOKING_STATUS, DEFAULT_COMMISSION_RATE } from '../models/Booking.js';
 import DriverCommission, { COMMISSION_STATUS } from '../models/DriverCommission.js';
@@ -24,7 +24,11 @@ import buildAppUrl from '../utils/url.js';
 // happen on 11 December 2026. Earlier months are never frozen automatically.
 export const ENFORCE_FROM = { year: 2026, month: 11 };
 const DEADLINE_DAY = 10;
-const WARNING_DAY = 7;
+// Reminder series before the deadline, every other day after the 1st-of-month
+// "commission due" email; the 10th is the final notice. All go out from 9 am
+// Sri Lanka time, and stop as soon as the month is paid.
+const WARNING_DAYS = [3, 5, 7, 9];
+const SEND_FROM_HOUR = 9;
 const FROZEN_REMINDER_EVERY_MS = 3 * 24 * 60 * 60 * 1000;
 const POLICY_NOTICES_PER_TICK = 40; // spread the announcement over a few hours of email quota
 const SL_OFFSET_MS = (5 * 60 + 30) * 60 * 1000; // Sri Lanka is UTC+5:30, no daylight saving
@@ -44,7 +48,7 @@ const comparePeriods = (a, b) => (a.year - b.year) * 12 + (a.month - b.month);
 /** Year, month (1-12) and day of `now` on the Sri Lanka calendar. */
 const slDate = (now) => {
   const d = new Date(now.getTime() + SL_OFFSET_MS);
-  return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
+  return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate(), hour: d.getUTCHours() };
 };
 
 /** The moment a month's commission becomes overdue: end of the 10th of the next month, Sri Lanka time. */
@@ -231,21 +235,36 @@ export const refreshDriverFreeze = async (driverId, { now = new Date() } = {}) =
   }
 };
 
-/** Warning on the 7th–9th and final notice on the 10th for last month's unpaid commission. */
+/**
+ * Reminders on the 3rd, 5th, 7th and 9th and a final notice on the 10th for last
+ * month's unpaid commission. If the server was down, only the latest step due is
+ * sent (never a burst of missed ones). Drivers whose transfer slip is waiting for
+ * review are left alone: they have paid, and the team confirms it.
+ */
+/** Which step of the reminder series is due at `now` (a day of the month), or null. */
+export const reminderStageAt = (now) => {
+  const today = slDate(now);
+  if (today.day < WARNING_DAYS[0] || today.day > DEADLINE_DAY) return null;
+  // From 9 am: a reminder in the middle of the night is easy to miss.
+  const reached = (day) => today.day > day || (today.day === day && today.hour >= SEND_FROM_HOUR);
+  return [...WARNING_DAYS, DEADLINE_DAY].filter(reached).pop() || null;
+};
+
 const sendDeadlineWarnings = async (now, results) => {
   const today = slDate(now);
-  if (today.day < WARNING_DAY || today.day > DEADLINE_DAY) return;
+  const stage = reminderStageAt(now);
+  if (!stage) return;
   const period = previousPeriod(today);
   if (comparePeriods(period, ENFORCE_FROM) < 0) return;
-  const final = today.day === DEADLINE_DAY;
-  const sentField = final ? 'freezeFinalNoticeSentAt' : 'freezeWarningSentAt';
+  const final = stage === DEADLINE_DAY;
+  const daysLeft = DEADLINE_DAY - today.day + 1; // the 10th itself still counts
 
   const records = await DriverCommission.find({
     year: period.year,
     month: period.month,
-    status: { $ne: COMMISSION_STATUS.APPROVED },
+    status: { $nin: [COMMISSION_STATUS.APPROVED, COMMISSION_STATUS.SUBMITTED] },
     commissionDue: { $gt: 0 },
-    [sentField]: null,
+    ...(final ? { freezeFinalNoticeSentAt: null } : { freezeWarningLastDay: { $lt: stage } }),
   });
   if (!records.length) return;
   const drivers = await User.find({
@@ -267,9 +286,15 @@ const sendDeadlineWarnings = async (now, results) => {
         amountLabel: moneyLabel(record.commissionDue),
         deadlineLabel: deadlineLabel(period.year, period.month),
         final,
+        daysLeft,
         earningsUrl: earningsUrl(),
       });
-      record[sentField] = now;
+      if (final) {
+        record.freezeFinalNoticeSentAt = now;
+      } else {
+        record.freezeWarningLastDay = stage;
+        record.freezeWarningSentAt = record.freezeWarningSentAt || now;
+      }
       await record.save();
       results.warnings += 1;
     } catch (error) {

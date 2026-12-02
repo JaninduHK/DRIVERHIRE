@@ -1935,7 +1935,8 @@ export const sendCommissionPolicyNoticeEmail = async ({ to, driverName, firstDea
 };
 
 /** Before the deadline: `final` = it's the last day. */
-export const sendCommissionFreezeWarningEmail = async ({ to, driverName, periodLabel, amountLabel, deadlineLabel, final = false, earningsUrl }) => {
+export const sendCommissionFreezeWarningEmail = async ({ to, driverName, periodLabel, amountLabel, deadlineLabel, final = false, daysLeft = null, earningsUrl }) => {
+  const left = Number(daysLeft) > 0 ? ` (${daysLeft} day${Number(daysLeft) === 1 ? '' : 's'} left)` : '';
   const brandName = getBrandName();
   const safeName = escapeHtml(driverName || 'there');
   const safePeriod = escapeHtml(periodLabel);
@@ -1949,7 +1950,7 @@ export const sendCommissionFreezeWarningEmail = async ({ to, driverName, periodL
       `Hi ${safeName},`,
       final
         ? `Today is the last day to pay your <b>${safePeriod}</b> commission of <b>${safeAmount}</b>. If it is not paid and confirmed by the end of today, your account will be <b>frozen</b> tomorrow.`
-        : `Your <b>${safePeriod}</b> commission of <b>${safeAmount}</b> is due by <b>${safeDeadline}</b>. If it is not paid by then, your account will be <b>frozen</b>.`,
+        : `Your <b>${safePeriod}</b> commission of <b>${safeAmount}</b> is due by <b>${safeDeadline}</b>${escapeHtml(left)}. If it is not paid by then, your account will be <b>frozen</b>.`,
       FREEZE_EFFECTS,
       HOW_TO_PAY,
     ],
@@ -1959,11 +1960,11 @@ export const sendCommissionFreezeWarningEmail = async ({ to, driverName, periodL
     `Hi ${driverName || 'there'},\n\n` +
     (final
       ? `Today is the last day to pay your ${periodLabel} commission of ${amountLabel}. If it is not paid and confirmed by the end of today, your account will be frozen tomorrow.`
-      : `Your ${periodLabel} commission of ${amountLabel} is due by ${deadlineLabel}. If it is not paid by then, your account will be frozen.`) +
+      : `Your ${periodLabel} commission of ${amountLabel} is due by ${deadlineLabel}${left}. If it is not paid by then, your account will be frozen.`) +
     `\n\n${FREEZE_EFFECTS}\n\n${HOW_TO_PAY_TEXT}\n${earningsUrl}\n\n${brandName}`;
   await sendEmail({
     to,
-    subject: final ? `Last day: ${periodLabel} commission (${amountLabel}) or your account is frozen tomorrow` : `Reminder: ${periodLabel} commission (${amountLabel}) due by ${deadlineLabel}`,
+    subject: final ? `Last day: ${periodLabel} commission (${amountLabel}) or your account is frozen tomorrow` : `Reminder: ${periodLabel} commission (${amountLabel}) due by ${deadlineLabel}${left}`,
     html,
     text,
   });
