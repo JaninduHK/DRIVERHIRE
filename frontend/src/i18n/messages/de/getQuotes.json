@@ -91,7 +91,7 @@
   },
   "rates": {
     "title": "Was ein Auto mit Fahrer in Sri Lanka kostet",
-    "lead": "Dies ist keine veröffentlichte Preisliste – die Fahrer legen ihre Preise selbst fest. Die folgende Tabelle basiert auf den Fahrzeugen, die derzeit auf carwithdriver.lk angeboten werden, nach Größe gruppiert, und zeigt für jede Klasse den typischen mittleren Bereich der Preisspanne.",
+    "lead": "Typische Tagespreise für ein Auto mit Fahrer, berechnet aus den aktuell auf carwithdriver.lk gelisteten Fahrzeugen und nach Größe gruppiert. Die Fahrer legen ihre Preise selbst fest, daher zeigt jede Zeile die übliche Mitte der Spanne.",
     "fromListings": "AUS {count} AKTUELLEN INSERATEN",
     "updated": "Wird automatisch aktualisiert, wenn Fahrer ihre Preise ändern",
     "caption": "Typischer Tagespreis in USD pro Fahrzeug, aus aktuellen Inseraten",

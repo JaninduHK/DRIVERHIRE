@@ -66,7 +66,7 @@ const DriverDetails = () => {
   const driver = state.data?.driver;
   const vehicles = useMemo(() => state.data?.vehicles || [], [state.data]);
   const reviews = useAggregatedDriverReviews(
-    vehicles,
+    loaderData?.driver?.id || id,
     loaderData?.reviews ? { reviews: loaderData.reviews, meta: loaderData.reviewMeta } : undefined,
   );
 

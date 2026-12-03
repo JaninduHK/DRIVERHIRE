@@ -1,11 +1,14 @@
 {
-  "title": "Find your ride",
+  "title": "Cars & vans with a driver in Sri Lanka",
   "searchPlaceholder": "Model, driver or city",
   "loadError": "Unable to load vehicles.",
   "loadErrorTitle": "Unable to load vehicles",
   "tryAgain": "Try again",
   "loading": "Loading…",
-  "count": { "one": "{count} vehicle", "other": "{count} vehicles" },
+  "count": {
+    "one": "{count} vehicle",
+    "other": "{count} vehicles"
+  },
   "clearFilters": "Clear filters",
   "clear": "Clear",
   "emptyTitle": "No vehicles match your filters yet",
@@ -39,7 +42,10 @@
     "rating": "Rating",
     "sortBy": "Sort by",
     "reset": "Reset",
-    "show": { "one": "Show {count} vehicle", "other": "Show {count} vehicles" },
+    "show": {
+      "one": "Show {count} vehicle",
+      "other": "Show {count} vehicles"
+    },
     "any": "Any",
     "under40": "Under $40",
     "recommended": "Recommended",

@@ -57,6 +57,15 @@ const request = async (path, options = {}) => {
 
 export const fetchDriverDirectory = () => request('/');
 
+// Every approved review of a driver, including reviews of vehicles that are no
+// longer listed (pending, rejected or deleted). Returns { reviews, meta }.
+export const fetchDriverReviews = (driverId) => {
+  if (!driverId) {
+    return Promise.reject(new Error(localizeServerMessage('Driver identifier is required.')));
+  }
+  return request(`/${encodeURIComponent(driverId)}/reviews`);
+};
+
 export const fetchDriverProfile = (driverId) => {
   if (!driverId) {
     return Promise.reject(new Error(localizeServerMessage('Driver identifier is required.')));

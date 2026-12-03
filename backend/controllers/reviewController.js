@@ -412,6 +412,67 @@ export const listLatestReviews = async (req, res) => {
   }
 };
 
+// Public: every approved review of one driver for their profile, whatever state the
+// reviewed vehicle is in now. A vehicle can go back to pending, be rejected or be
+// deleted after a trip, but the traveller's review of the driver still stands.
+// Reviews are matched by driver, plus older ones that only point at one of the
+// driver's vehicles. Photos first, then newest.
+export const listDriverReviews = async (req, res) => {
+  const { id } = req.params;
+  if (!isValidObjectId(id)) {
+    return res.status(400).json({ message: 'Invalid driver identifier provided.' });
+  }
+  try {
+    const driver = await User.exists({
+      _id: id,
+      role: USER_ROLES.DRIVER,
+      driverStatus: DRIVER_STATUS.APPROVED,
+      deletedAt: null,
+    });
+    if (!driver) {
+      return res.status(404).json({ message: 'Driver not found.' });
+    }
+
+    const vehicleIds = (await Vehicle.find({ driver: id }).select('_id').lean()).map((v) => v._id);
+    const reviews = await Review.find({
+      status: REVIEW_STATUS.APPROVED,
+      $or: [{ driver: id }, { driver: null, vehicle: { $in: vehicleIds } }],
+    })
+      .populate({ path: 'vehicle', select: 'model' })
+      .lean();
+
+    const dateOf = (r) => new Date(r.reviewDate || r.publishedAt || r.createdAt || 0).getTime();
+    const hasPhotos = (r) => (Array.isArray(r.images) && r.images.length ? 1 : 0);
+    reviews.sort((a, b) => hasPhotos(b) - hasPhotos(a) || dateOf(b) - dateOf(a));
+
+    const counts = [0, 0, 0, 0, 0];
+    let sum = 0;
+    const shaped = reviews.map((review) => {
+      const rating = Number(review.rating) || 0;
+      sum += rating;
+      counts[Math.min(Math.max(Math.round(rating), 1), 5) - 1] += 1;
+      return {
+        ...shapePublicReview(review),
+        images: mapAssetUrls(Array.isArray(review.images) ? review.images : [], req),
+        // The model name stays even when the vehicle is no longer listed.
+        vehicle: review.vehicle?._id ? { id: review.vehicle._id.toString(), model: review.vehicle.model } : null,
+      };
+    });
+
+    return res.json({
+      reviews: shaped,
+      meta: {
+        total: shaped.length,
+        averageRating: shaped.length ? Number((sum / shaped.length).toFixed(1)) : null,
+        counts,
+      },
+    });
+  } catch (error) {
+    console.error('List driver reviews error:', error);
+    return res.status(500).json({ message: 'Unable to load reviews.' });
+  }
+};
+
 // Public: every approved review for the /reviews page, newest first, with paging,
 // filters and the overall rating summary. Only reviews of approved, active
 // drivers are listed, so every driver link on the page leads to a live profile.

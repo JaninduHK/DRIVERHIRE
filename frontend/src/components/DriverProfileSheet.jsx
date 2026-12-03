@@ -55,7 +55,7 @@ const DriverProfileSheet = ({ driverId, activeVehicleId, hasBooking, onClose, on
 
   const driver = state.data?.driver;
   const vehicles = useMemo(() => state.data?.vehicles || [], [state.data]);
-  const reviews = useAggregatedDriverReviews(vehicles);
+  const reviews = useAggregatedDriverReviews(driverId);
   const shownReviews = expanded ? reviews.reviews : reviews.reviews.slice(0, 3);
   const ratingLabel = Number.isFinite(driver?.reviewScore) ? driver.reviewScore.toFixed(1) : null;
 
@@ -232,7 +232,7 @@ const DriverProfileSheet = ({ driverId, activeVehicleId, hasBooking, onClose, on
                             <div className="min-w-0 flex-1">
                               <div className="text-[13.5px] font-extrabold text-ink">{review.travelerName || t('chat.profile.traveller')}</div>
                               <div className="mt-0.5 text-[11.5px] font-semibold text-muted-soft">
-                                {[review.vehicle?.model, formatDate(review.publishedAt || review.createdAt, intl)].filter(Boolean).join(' · ')}
+                                {[review.vehicle?.model, formatDate(review.reviewDate || review.publishedAt || review.createdAt, intl)].filter(Boolean).join(' · ')}
                               </div>
                             </div>
                             <span className="inline-flex flex-shrink-0 items-center gap-1 text-[12.5px] font-extrabold text-ink">

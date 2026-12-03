@@ -405,7 +405,8 @@ export const DriverCard = ({ driver, tone }) => {
           <span className="font-semibold text-muted-soft">{t('drivers.card.noReviews')} · {yearsLabel(driver.experienceYears, t)}</span>
         )}
       </div>
-      <p className="mt-[11px] flex-1 text-[14px] leading-[1.6] text-muted line-clamp-3">
+      {/* data-nosnippet: a driver's own bio should never become this page's Google snippet. */}
+      <p data-nosnippet className="mt-[11px] flex-1 text-[14px] leading-[1.6] text-muted line-clamp-3">
         {driver.description || t('drivers.card.fallback')}
       </p>
       <div className="mt-3.5 flex flex-wrap gap-[7px]">

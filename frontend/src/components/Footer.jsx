@@ -65,7 +65,8 @@ const Footer = () => {
             >
               {t('home.hero.getQuotes')} <ArrowRight className="h-4 w-4" />
             </Link>
-            <div className="mt-6 flex flex-col gap-2.5">
+            {/* data-nosnippet: keeps the hotline out of other pages' Google snippets. */}
+            <div data-nosnippet className="mt-6 flex flex-col gap-2.5">
               <a href="tel:+94763021483" className="group inline-flex w-fit items-center gap-2.5 text-[14px] font-bold text-white transition hover:text-[#7fd9a8]">
                 <span className="grid h-8 w-8 place-items-center rounded-lg bg-white/[0.07] text-[#7fd9a8] transition group-hover:bg-white/[0.12]">
                   <Phone className="h-4 w-4" />

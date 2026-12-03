@@ -91,7 +91,7 @@
   },
   "rates": {
     "title": "Quanto costa un'auto con autista in Sri Lanka",
-    "lead": "Non è un listino prezzi ufficiale: gli autisti stabiliscono le proprie tariffe. La tabella qui sotto è basata sui veicoli attualmente presenti su carwithdriver.lk, raggruppati per dimensione, e mostra per ogni categoria la parte centrale tipica della fascia di prezzo.",
+    "lead": "Tariffe giornaliere tipiche per un'auto con autista, calcolate dai veicoli oggi presenti su carwithdriver.lk e raggruppate per dimensione. Gli autisti stabiliscono i propri prezzi, quindi ogni riga mostra la fascia centrale abituale.",
     "fromListings": "DA {count} ANNUNCI ATTIVI",
     "updated": "Aggiornata automaticamente quando gli autisti cambiano i prezzi",
     "caption": "Tariffa giornaliera tipica in USD, per veicolo, dagli annunci attuali",

@@ -91,7 +91,7 @@
   },
   "rates": {
     "title": "What a car with driver costs in Sri Lanka",
-    "lead": "This is not a published price list — drivers set their own rates. The table below is built from the vehicles listed on carwithdriver.lk right now, grouped by size, showing the typical middle of the range for each class.",
+    "lead": "Typical daily rates for a car with driver, built from the vehicles listed on carwithdriver.lk right now and grouped by size. Drivers set their own prices, so each row shows the usual middle of the range.",
     "fromListings": "FROM {count} LIVE LISTINGS",
     "updated": "Updated automatically as drivers change their prices",
     "caption": "Typical daily rate in USD, per vehicle, from current listings",

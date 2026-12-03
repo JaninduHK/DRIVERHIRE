@@ -91,7 +91,7 @@
   },
   "rates": {
     "title": "Combien coûte une voiture avec chauffeur au Sri Lanka",
-    "lead": "Il ne s'agit pas d'une grille tarifaire officielle : les chauffeurs fixent leurs propres tarifs. Le tableau ci-dessous est établi à partir des véhicules actuellement proposés sur carwithdriver.lk, regroupés par taille, et indique pour chaque catégorie le milieu habituel de la fourchette.",
+    "lead": "Tarifs journaliers typiques d'une voiture avec chauffeur, calculés à partir des véhicules actuellement proposés sur carwithdriver.lk et regroupés par taille. Les chauffeurs fixent leurs propres prix : chaque ligne indique le milieu habituel de la fourchette.",
     "fromListings": "SUR LA BASE DE {count} ANNONCES ACTUELLES",
     "updated": "Mis à jour automatiquement lorsque les chauffeurs modifient leurs prix",
     "caption": "Tarif journalier habituel en USD, par véhicule, d'après les annonces actuelles",

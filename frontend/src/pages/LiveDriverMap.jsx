@@ -328,7 +328,7 @@ const DriverDetailSheet = ({ driver, onClose, onChat, chatting }) => {
         ) : null}
 
         {driver.description ? (
-          <p className="mt-4 px-5 text-[13.5px] leading-relaxed text-muted sm:px-7">{driver.description}</p>
+          <p data-nosnippet className="mt-4 px-5 text-[13.5px] leading-relaxed text-muted sm:px-7">{driver.description}</p>
         ) : null}
 
         <div className="sticky bottom-0 mt-5 flex flex-wrap items-center gap-2.5 border-t border-hairline bg-white/95 px-5 py-4 backdrop-blur sm:px-7">

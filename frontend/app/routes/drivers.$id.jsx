@@ -1,12 +1,11 @@
 import { redirect, useLoaderData } from 'react-router';
-import { fetchDriverDirectory, fetchDriverProfile } from '../../src/services/driverDirectoryApi.js';
+import { fetchDriverDirectory, fetchDriverProfile, fetchDriverReviews } from '../../src/services/driverDirectoryApi.js';
 import { CITY_PAGE_LIST, getCityPage } from '../../src/data/cityPages.js';
 import { driverTownSlug } from '../../src/constants/locations.js';
 import { getLocaleFromPath, localizePath } from '../../src/i18n/locales.js';
 import DriverDetails from '../../src/pages/DriverDetails.jsx';
 import CityDriversPage from '../../src/pages/CityDriversPage.jsx';
-import { fetchVehicleReviews } from '../../src/services/vehicleCatalogApi.js';
-import { buildMeta, isDriverIndexable, metaLocale } from '../lib/seo.js';
+import { SITE_URL, buildMeta, isDriverIndexable, metaLocale } from '../lib/seo.js';
 
 const emptyMeta = { total: 0, averageRating: null, counts: [0, 0, 0, 0, 0] };
 
@@ -70,43 +69,24 @@ export async function loader({ params, request }) {
     throw new Response('Not Found', { status: 404 });
   }
 
-  // Aggregate the same per-vehicle reviews the page shows, server-side, so the review
-  // text and ratings land in the crawlable HTML.
+  // The same reviews the page shows (all of the driver's approved reviews, including
+  // vehicles no longer listed), server-side so the text lands in the crawlable HTML.
   const vehicles = Array.isArray(profile.vehicles) ? profile.vehicles : [];
-  const aggregated = [];
-  const counts = [0, 0, 0, 0, 0];
-  let sum = 0;
-  for (const vehicle of vehicles) {
-    if (!vehicle?.id) continue;
-    try {
-      const response = await fetchVehicleReviews(vehicle.id);
-      (Array.isArray(response?.reviews) ? response.reviews : []).forEach((review) => {
-        const rating = Number(review.rating) || 0;
-        aggregated.push({ ...review, vehicle: { id: vehicle.id, model: vehicle.model } });
-        sum += rating;
-        const idx = Math.min(Math.max(Math.round(rating), 1), 5) - 1;
-        if (idx >= 0) counts[idx] += 1;
-      });
-    } catch {
-      /* reviews are best-effort — skip a vehicle that fails */
-    }
+  let reviewData = null;
+  try {
+    reviewData = await fetchDriverReviews(id);
+  } catch {
+    /* reviews are best-effort; the page fetches them again in the browser */
   }
-  // Reviews with photos first, then most recent — so their images are visible up top.
-  aggregated.sort((a, b) => {
-    const ai = Array.isArray(a.images) && a.images.length ? 1 : 0;
-    const bi = Array.isArray(b.images) && b.images.length ? 1 : 0;
-    if (ai !== bi) return bi - ai;
-    return new Date(b.publishedAt || 0) - new Date(a.publishedAt || 0);
-  });
+  const aggregated = Array.isArray(reviewData?.reviews) ? reviewData.reviews : [];
   const total = aggregated.length;
 
   return {
     driver: profile.driver,
     vehicles,
-    reviews: aggregated,
-    reviewMeta: total
-      ? { total, averageRating: Number((sum / total).toFixed(1)), counts }
-      : emptyMeta,
+    // null (not []) when the fetch failed, so the page loads them in the browser.
+    reviews: reviewData ? aggregated : null,
+    reviewMeta: total && reviewData?.meta ? reviewData.meta : emptyMeta,
   };
 }
 
@@ -150,7 +130,8 @@ export function meta({ data, location }) {
   const gap = t('meta.driver.gap');
   const list = bits.length ? `${gap}${bits.join(t('meta.driver.separator'))}${t('meta.driver.listEnd')}` : '';
   const description = `${intro}${list}${gap}${t('meta.driver.bookDirect')}`;
-  return buildMeta({
+  const indexable = isDriverIndexable(driver, data.vehicles);
+  const tags = buildMeta({
     title: t('meta.driver.title', { name: driver.name }),
     description,
     locale,
@@ -158,9 +139,72 @@ export function meta({ data, location }) {
     image: driver.profilePhoto,
     type: 'profile',
     // Thin profiles stay out of the index until they list a vehicle and have a bio/reviews.
-    noindex: !isDriverIndexable(driver, data.vehicles),
+    noindex: !indexable,
   });
+  if (!indexable) return tags;
+  const url = `${SITE_URL}${localizePath(`/drivers/${driver.id}`, locale)}`;
+  return [...tags, ...driverStructuredData({ driver, data, prices, url })];
 }
+
+/**
+ * schema.org data for a driver profile, so search results can show the driver's
+ * star rating, review count and starting price. The reviews are travellers'
+ * reviews OF the driver, collected on this marketplace, and every one used here
+ * is also visible on the page. The driver's phone number is never included.
+ */
+const plainText = (value, max) => {
+  const text = String(value || '').split(/\s+/).join(' ').trim();
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+};
+
+const driverStructuredData = ({ driver, data, prices, url }) => {
+  const reviews = Array.isArray(data.reviews) ? data.reviews : [];
+  const count = data.reviewMeta?.total || driver.reviewCount || 0;
+  const average = data.reviewMeta?.averageRating || driver.reviewScore || null;
+  const town = typeof driver.location === 'string' ? driver.location : driver.location?.label || driver.address || '';
+  const image = driver.profilePhoto || driver.coverPhoto || undefined;
+
+  const business = {
+    '@context': 'https://schema.org',
+    '@type': 'LocalBusiness',
+    '@id': `${url}#driver`,
+    name: driver.name,
+    url,
+    ...(image ? { image } : {}),
+    ...(driver.description ? { description: plainText(driver.description, 300) } : {}),
+    ...(prices.length ? { priceRange: `From US$${Math.round(Math.min(...prices))}/day` } : {}),
+    address: { '@type': 'PostalAddress', ...(town ? { addressLocality: town } : {}), addressCountry: 'LK' },
+    areaServed: { '@type': 'Country', name: 'Sri Lanka' },
+  };
+  if (count > 0 && average) {
+    business.aggregateRating = {
+      '@type': 'AggregateRating',
+      ratingValue: Number(average).toFixed(1),
+      reviewCount: count,
+      bestRating: 5,
+      worstRating: 1,
+    };
+    business.review = reviews.slice(0, 5).map((review) => ({
+      '@type': 'Review',
+      author: { '@type': 'Person', name: plainText(review.travelerName || 'Traveller', 80) },
+      reviewRating: { '@type': 'Rating', ratingValue: Number(review.rating) || 5, bestRating: 5, worstRating: 1 },
+      ...(review.title ? { name: plainText(review.title, 120) } : {}),
+      reviewBody: plainText(review.comment, 500),
+      ...(review.reviewDate || review.publishedAt ? { datePublished: String(review.reviewDate || review.publishedAt).slice(0, 10) } : {}),
+    }));
+  }
+
+  const breadcrumb = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Car with Driver LK', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Drivers', item: `${SITE_URL}/drivers` },
+      { '@type': 'ListItem', position: 3, name: driver.name, item: url },
+    ],
+  };
+  return [{ 'script:ld+json': business }, { 'script:ld+json': breadcrumb }];
+};
 
 export default function DriverOrCityPage() {
   const data = useLoaderData();

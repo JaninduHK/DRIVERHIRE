@@ -641,7 +641,7 @@ const VehicleCard = ({ vehicle, tag }) => {
             <span className="rounded-full bg-[#e9f8ef] px-2.5 py-[5px] text-xs font-bold text-brand-dark">{tag}</span>
           ) : null}
         </div>
-        <p className="mt-2.5 flex-1 text-[14px] leading-[1.55] text-muted line-clamp-3">
+        <p data-nosnippet className="mt-2.5 flex-1 text-[14px] leading-[1.55] text-muted line-clamp-3">
           {vehicle.description || t('home.card.vehicleFallback')}
         </p>
         {chips.length ? <div className="mt-3.5 flex flex-wrap gap-[7px]">{chips.map((c) => <Chip key={c}>{c}</Chip>)}</div> : null}
@@ -703,7 +703,7 @@ const DriverCard = ({ driver }) => {
           <span className="font-semibold text-muted-soft">{t('home.card.noReviews')} · {yearsLabel(driver.experienceYears, t)}</span>
         )}
       </div>
-      <p className="mt-[11px] flex-1 text-[14px] leading-[1.6] text-muted line-clamp-3">
+      <p data-nosnippet className="mt-[11px] flex-1 text-[14px] leading-[1.6] text-muted line-clamp-3">
         {driver.description || t('home.card.driverFallback')}
       </p>
       <div className="mt-3.5 flex flex-wrap gap-[7px]">{chips.map((c) => <Chip key={c}>{c}</Chip>)}</div>
