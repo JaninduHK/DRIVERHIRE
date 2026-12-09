@@ -95,6 +95,8 @@ export default [
 
   // DB-driven sitemap (resource route, returns XML)
   route('sitemap.xml', 'routes/sitemap.jsx'),
+  // Live plain-text summary for AI assistants (llmstxt.org)
+  route('llms.txt', 'routes/llms.jsx'),
 
   // Real 404 for anything else
   route('*', 'routes/$.jsx'),
