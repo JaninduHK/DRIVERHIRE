@@ -1,4 +1,4 @@
-import { redirect, useLoaderData } from 'react-router';
+import { redirect, useLoaderData, useLocation } from 'react-router';
 import { fetchDriverDirectory, fetchDriverProfile, fetchDriverReviews } from '../../src/services/driverDirectoryApi.js';
 import { CITY_PAGE_LIST, getCityPage } from '../../src/data/cityPages.js';
 import { driverTownSlug } from '../../src/constants/locations.js';
@@ -141,9 +141,10 @@ export function meta({ data, location }) {
     // Thin profiles stay out of the index until they list a vehicle and have a bio/reviews.
     noindex: !indexable,
   });
-  if (!indexable) return tags;
-  const url = `${SITE_URL}${localizePath(`/drivers/${driver.id}`, locale)}`;
-  return [...tags, ...driverStructuredData({ driver, data, prices, url })];
+  // The structured data is rendered in the page body (DriverOrCityPage), not here:
+  // head tags are rebuilt in the browser, and Google's renderer kept both copies,
+  // which reads as one driver with two ratings ("multiple aggregate ratings").
+  return tags;
 }
 
 /**
@@ -157,7 +158,10 @@ const plainText = (value, max) => {
   return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
 };
 
-const driverStructuredData = ({ driver, data, prices, url }) => {
+const driverStructuredData = ({ driver, data, url }) => {
+  const prices = (Array.isArray(data.vehicles) ? data.vehicles : [])
+    .map((vehicle) => Number(vehicle?.pricePerDay))
+    .filter((price) => Number.isFinite(price) && price > 0);
   const reviews = Array.isArray(data.reviews) ? data.reviews : [];
   const count = data.reviewMeta?.total || driver.reviewCount || 0;
   const average = data.reviewMeta?.averageRating || driver.reviewScore || null;
@@ -203,10 +207,28 @@ const driverStructuredData = ({ driver, data, prices, url }) => {
       { '@type': 'ListItem', position: 3, name: driver.name, item: url },
     ],
   };
-  return [{ 'script:ld+json': business }, { 'script:ld+json': breadcrumb }];
+  return [business, breadcrumb];
 };
 
 export default function DriverOrCityPage() {
   const data = useLoaderData();
-  return data?.city ? <CityDriversPage /> : <DriverDetails />;
+  const location = useLocation();
+  if (data?.city) return <CityDriversPage />;
+  const driver = data?.driver;
+  // Structured data once, in the body, only for profiles Google may index.
+  const schemas = driver && isDriverIndexable(driver, data.vehicles)
+    ? driverStructuredData({
+        driver,
+        data,
+        url: `${SITE_URL}${localizePath(`/drivers/${driver.id}`, getLocaleFromPath(location.pathname))}`,
+      })
+    : [];
+  return (
+    <>
+      {schemas.map((schema, index) => (
+        <script key={index} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      ))}
+      <DriverDetails />
+    </>
+  );
 }
