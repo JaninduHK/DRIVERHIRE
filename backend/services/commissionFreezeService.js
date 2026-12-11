@@ -17,8 +17,10 @@ import {
   sendCommissionFrozenEmail,
   sendCommissionPolicyNoticeEmail,
   sendCommissionUnfrozenEmail,
+  sendDriverTermsUpdateEmail,
 } from './emailService.js';
 import buildAppUrl from '../utils/url.js';
+import { DRIVER_TERMS_VERSION, SEND_TERMS_UPDATE_EMAIL, LATE_CHARGES_EFFECTIVE_FROM, LATE_FEE_RATE, LATE_FEE_MIN_USD, LATE_INTEREST_MONTHLY_RATE } from '../constants/driverTerms.js';
 
 // First month whose commission is enforced: November 2026, so the first freeze can
 // happen on 11 December 2026. Earlier months are never frozen automatically.
@@ -139,6 +141,40 @@ const syncCommissionRecords = async (now, onlyDriverId = null, from = ENFORCE_FR
 
 const earningsUrl = () => buildAppUrl('/portal/driver#earnings');
 
+const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
+
+/**
+ * Late fee and interest for one unpaid month (Driver Terms 6.8-6.10). Charged only
+ * on months whose deadline falls after the updated terms took effect, so nobody is
+ * charged under rules that did not exist when the payment was due.
+ */
+export const lateChargesFor = ({ due, year, month, now = new Date() }) => {
+  const deadline = deadlineFor(year, month);
+  if (!(due > 0) || now < deadline || deadline <= LATE_CHARGES_EFFECTIVE_FROM) {
+    return { lateFee: 0, lateInterest: 0 };
+  }
+  const lateFee = roundMoney(Math.max(due * LATE_FEE_RATE, LATE_FEE_MIN_USD));
+  const fullMonthsLate = Math.floor((now - deadline) / MONTH_MS);
+  const lateInterest = roundMoney(Math.min(due, due * LATE_INTEREST_MONTHLY_RATE * fullMonthsLate));
+  return { lateFee, lateInterest };
+};
+
+/** Keeps lateFee / lateInterest current on every unpaid month. */
+const applyLateCharges = async (now) => {
+  const records = await DriverCommission.find({
+    status: { $ne: COMMISSION_STATUS.APPROVED },
+    commissionDue: { $gt: 0 },
+  }).select('driver year month commissionDue lateFee lateInterest');
+  for (const record of records) {
+    const charges = lateChargesFor({ due: record.commissionDue, year: record.year, month: record.month, now });
+    if (charges.lateFee === (record.lateFee || 0) && charges.lateInterest === (record.lateInterest || 0)) continue;
+    record.lateFee = charges.lateFee;
+    record.lateInterest = charges.lateInterest;
+    record.lateChargesUpdatedAt = now;
+    await record.save();
+  }
+};
+
 /** Overdue, unpaid enforced months for these drivers, as a Map driverId -> [{ year, month, due }]. */
 // Months before the global start (only for drivers an admin chose) are overdue as
 // soon as they have ended: they are already long past their usual deadline.
@@ -154,11 +190,12 @@ const overdueByDriver = async (now, driverIds = null, from = ENFORCE_FROM) => {
     commissionDue: { $gt: 0 },
   };
   if (driverIds) filter.driver = { $in: driverIds };
-  const records = await DriverCommission.find(filter).select('driver year month commissionDue').lean();
+  const records = await DriverCommission.find(filter).select('driver year month commissionDue lateFee lateInterest').lean();
   for (const r of records) {
     const key = r.driver.toString();
     const list = result.get(key) || [];
-    list.push({ year: r.year, month: r.month, due: r.commissionDue });
+    // What the driver owes now, late charges included.
+    list.push({ year: r.year, month: r.month, due: roundMoney(r.commissionDue + (r.lateFee || 0) + (r.lateInterest || 0)) });
     result.set(key, list);
   }
   for (const list of result.values()) list.sort(comparePeriods);
@@ -303,6 +340,34 @@ const sendDeadlineWarnings = async (now, results) => {
   }
 };
 
+/**
+ * Announces the current Driver Terms version to every approved driver once, a
+ * batch per tick (same email quota care as the policy notice). Guarded by
+ * User.driverTermsNoticeVersion, so restarts never send it twice.
+ */
+const sendTermsUpdateNotices = async (now, results) => {
+  if (!SEND_TERMS_UPDATE_EMAIL) return;
+  const drivers = await User.find({
+    role: USER_ROLES.DRIVER,
+    driverStatus: DRIVER_STATUS.APPROVED,
+    deletedAt: null,
+    driverTermsNoticeVersion: { $ne: DRIVER_TERMS_VERSION },
+    email: { $exists: true, $ne: '' },
+  })
+    .select('name email driverTermsNoticeVersion')
+    .limit(POLICY_NOTICES_PER_TICK);
+  for (const driver of drivers) {
+    try {
+      await sendDriverTermsUpdateEmail({ to: driver.email, driverName: driver.name, termsUrl: buildAppUrl('/driver-terms') });
+      driver.driverTermsNoticeVersion = DRIVER_TERMS_VERSION;
+      await driver.save({ validateBeforeSave: false });
+      results.termsNotices += 1;
+    } catch (error) {
+      console.error('Driver terms update email failed for driver', driver.id, error.message);
+    }
+  }
+};
+
 /** One-time announcement of the rule to approved drivers, a batch per tick. */
 const sendPolicyNotices = async (now, results) => {
   const drivers = await User.find({
@@ -332,10 +397,12 @@ const sendPolicyNotices = async (now, results) => {
 };
 
 export const runCommissionFreezeSweep = async ({ now = new Date() } = {}) => {
-  const results = { frozen: 0, unfrozen: 0, warnings: 0, notices: 0 };
+  const results = { frozen: 0, unfrozen: 0, warnings: 0, notices: 0, termsNotices: 0 };
   try {
     await sendPolicyNotices(now, results);
+    await sendTermsUpdateNotices(now, results);
     await syncCommissionRecords(now);
+    await applyLateCharges(now);
     await sendDeadlineWarnings(now, results);
 
     const overdue = await overdueByDriver(now);

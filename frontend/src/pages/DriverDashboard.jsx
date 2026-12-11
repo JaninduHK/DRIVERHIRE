@@ -3355,6 +3355,23 @@ const DriverEarningsPanel = ({ onMenu, driverName, driverImage, state, onMonthCh
   const { period, totals, commission, bookings, bankDetails, discount } = summary;
   const dueDateLabel = displayDate(period?.commissionDueDate);
   const commissionDueLabel = formatCurrency(totals?.commissionDue);
+  // Late payment charges (Driver Terms 6.8-6.10), added by the server after the deadline.
+  const lateFee = Number(commission?.lateFee) || 0;
+  const lateInterest = Number(commission?.lateInterest) || 0;
+  const hasLateCharges = commission?.status !== 'approved' && lateFee + lateInterest > 0;
+  const totalToPayLabel = formatCurrency((Number(totals?.commissionDue) || 0) + lateFee + lateInterest);
+  const lateChargesNote = hasLateCharges ? (
+    <div className="rounded-xl border border-[#ffd2da] bg-[#fff5f6] px-3.5 py-3 text-[12.5px] text-[#9f1239]">
+      <p className="font-extrabold">Paid after the deadline: late charges apply</p>
+      <dl className="mt-1.5 grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5">
+        <dt>Commission</dt><dd className="text-right font-bold">{commissionDueLabel}</dd>
+        {lateFee > 0 ? (<><dt>Late payment fee</dt><dd className="text-right font-bold">{formatCurrency(lateFee)}</dd></>) : null}
+        {lateInterest > 0 ? (<><dt>Interest</dt><dd className="text-right font-bold">{formatCurrency(lateInterest)}</dd></>) : null}
+        <dt className="border-t border-[#ffd2da] pt-1 font-extrabold">Total to pay</dt><dd className="border-t border-[#ffd2da] pt-1 text-right font-extrabold">{totalToPayLabel}</dd>
+      </dl>
+      <p className="mt-1.5 text-[11.5px]">Interest grows by 5% for each full month until paid (Driver Terms 6.8–6.10).</p>
+    </div>
+  ) : null;
   const driverEarningsLabel = formatCurrency(totals?.driverEarnings);
   const totalGrossLabel = formatCurrency(totals?.totalGross);
   const statusBadge = statusBadgeStyles[commission?.status] || 'bg-slate-200 text-slate-700';
@@ -3620,11 +3637,12 @@ const DriverEarningsPanel = ({ onMenu, driverName, driverImage, state, onMonthCh
               <div className="px-6 py-5">
                 <div className="flex items-end justify-between">
                   <div>
-                    <p className="text-[12px] font-bold uppercase tracking-wide text-muted-soft">Amount due</p>
-                    <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink">{commissionDueLabel}</p>
+                    <p className="text-[12px] font-bold uppercase tracking-wide text-muted-soft">{hasLateCharges ? 'Total to pay' : 'Amount due'}</p>
+                    <p className="mt-1 text-[28px] font-extrabold tracking-tight text-ink">{hasLateCharges ? totalToPayLabel : commissionDueLabel}</p>
                   </div>
                   <span className={`rounded-lg px-2.5 py-1 text-[11.5px] font-extrabold ${statusBadge}`}>{statusLabel}</span>
                 </div>
+                {lateChargesNote ? <div className="mt-4">{lateChargesNote}</div> : null}
                 <dl className="mt-4 divide-y divide-hairline rounded-xl border border-hairline">
                   {bankRows.map(([label, value]) => (
                     <div key={label} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
@@ -3734,6 +3752,7 @@ const DriverEarningsPanel = ({ onMenu, driverName, driverImage, state, onMonthCh
           <StatCard label="Total booking value" value={totalGrossLabel} />
           <StatCard label="Driver share" value={driverEarningsLabel} />
           <StatCard label={`Commission (${commissionRateLabel})`} value={commissionDueLabel} highlight />
+          {lateChargesNote ? <div className="col-span-2">{lateChargesNote}</div> : null}
           <div className="rounded-2xl bg-white p-[14px] shadow-card">
             <p className="text-[12px] font-semibold text-muted-soft">Payment status</p>
             <span className={`mt-1.5 inline-block rounded-lg px-2.5 py-1 text-[11px] font-extrabold uppercase ${statusBadge}`}>

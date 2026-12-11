@@ -1,4 +1,5 @@
 import React from 'react';
+import { getStoredToken, getStoredUser, saveReturnPath } from '../services/authToken.js';
 
 const Section = ({ title, children }) => (
   <section className="space-y-3">
@@ -20,7 +21,26 @@ const CANCELLATION_ROWS = [
 ];
 
 const DriverTermsConditions = () => {
-  const updatedOn = '2026-11-25';
+  const updatedOn = '2026-12-11';
+  // Only for signed-in drivers (and admins): the page is client-only, so this
+  // runs in the browser where the stored session is available.
+  const user = getStoredToken() ? getStoredUser() : null;
+  if (!user || !['driver', 'admin'].includes(user.role)) {
+    return (
+      <main className="min-h-[60vh] bg-slate-50 text-slate-900">
+        <div className="mx-auto max-w-xl px-4 py-20 text-center sm:px-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-emerald-600">Driver Terms &amp; Conditions</p>
+          <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">For registered drivers</h1>
+          <p className="mt-3 text-sm leading-6 text-slate-600">
+            The Driver Terms &amp; Conditions are available to drivers with an account on carwithdriver.lk. Please log in to read them.
+          </p>
+          <a href="/login" onClick={() => saveReturnPath('/driver-terms')} className="mt-6 inline-flex rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">
+            Driver login
+          </a>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
@@ -96,12 +116,16 @@ const DriverTermsConditions = () => {
 
           <Section title="6. Commission">
             <Point n="6.1">Commission on every hire booked through the site is <b className="text-slate-900">8% of the total hire value</b>.</Point>
-            <Point n="6.2">Commission is deposited by the driver at the <b className="text-slate-900">start of each month</b>, covering the hires confirmed on your account for that month. Admin will issue a statement showing the hires included and the amount due.</Point>
+            <Point n="6.2">Commission for each calendar month must be paid by the <b className="text-slate-900">end of the 10th of the following month</b> (Sri Lanka time), using the bank details in the My Earnings tab of your driver dashboard, with the transfer slip uploaded there. My Earnings shows the hires included and the amount due.</Point>
             <Point n="6.3">Where carwithdriver.lk has offered the traveller a promotional discount of between <b className="text-slate-900">3% and 5%</b>, the amount of that discount is deducted from the commission payable by the driver. For example, on a hire valued at LKR 100,000 with a 3% traveller discount, commission is 8% − 3% = 5%, i.e. LKR 5,000.</Point>
             <Point n="6.4">Commission is calculated on the agreed hire price for the car and driver. It is not charged on third-party items paid separately by the traveller, such as entrance tickets, safari jeeps or hotel bookings.</Point>
-            <Point n="6.5">Accounts with unpaid commission may be suspended from receiving new enquiries until payment is made.</Point>
+            <Point n="6.5">If a month&rsquo;s commission is not paid and confirmed by the deadline, your account is <b className="text-slate-900">frozen</b>: you cannot send quotations or messages, travellers cannot book you, and your profile is hidden from the site, until the payment is confirmed.</Point>
             <Point n="6.6">Commission is not charged where the traveller cancels a hire and no payment becomes due to the driver under section 7. Where a cancellation results in a partial payment to the driver, commission is charged on the amount actually received.</Point>
             <Point n="6.7">Commission may be charged in full on a hire that is cancelled because of the driver. This includes, without limitation: failing to communicate with the traveller after confirmation; not having a suitable vehicle available (genuine illness and breakdown excluded); or attempting to change the agreed price. Admin will decide each case on its own circumstances.</Point>
+            <Point n="6.8"><b className="text-slate-900">Late payment fee.</b> If commission is not paid by the deadline, a late payment fee of <b className="text-slate-900">50% of the unpaid commission (minimum US$20)</b> is added on the day after the deadline.</Point>
+            <Point n="6.9"><b className="text-slate-900">Interest.</b> Unpaid commission also carries interest of <b className="text-slate-900">5% of the unpaid commission for every full month</b> after the deadline, until it is paid. Interest never exceeds the amount of the unpaid commission itself.</Point>
+            <Point n="6.10">The late payment fee and interest apply to commission whose payment deadline falls on or after <b className="text-slate-900">11 December 2026</b>, when this version of the terms took effect; the first month they can apply to is December 2026 (due by 10 January 2027). They are shown in My Earnings and must be paid together with the commission before the account is unfrozen.</Point>
+            <Point n="6.11">Commission, late payment fees and interest that remain unpaid are a debt owed to Car With Driver (PVT) Ltd. We may recover them through a letter of demand, mediation or court proceedings, and you are liable for the reasonable costs of recovering them.</Point>
           </Section>
 
           <Section title="7. Cancellation policy">
@@ -143,6 +167,11 @@ const DriverTermsConditions = () => {
             <Point n="9.3">Drivers are responsible for their own income tax and any other liabilities arising from their earnings.</Point>
             <Point n="9.4">Admin may amend these terms at any time. Drivers will be notified and continued use of the site after notification constitutes acceptance.</Point>
             <Point n="9.5">These terms are governed by the laws of Sri Lanka.</Point>
+          </Section>
+
+          <Section title="10. Changes to these terms">
+            <Point n="10.1">We may update these terms. We will email every driver about a change before it takes effect, and the date of the latest version is shown at the top of this page.</Point>
+            <Point n="10.2">By continuing to list your services, send quotations or accept bookings after a change takes effect, you accept the updated terms.</Point>
           </Section>
 
           <Section title="Questions?">

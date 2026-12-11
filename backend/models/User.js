@@ -255,6 +255,9 @@ const userSchema = new mongoose.Schema(
       default: [],
     },
     credentialsUpdatedAt: Date,
+    // Version of the Driver Terms this driver was last emailed about
+    // (services/driverTermsNoticeService.js), so each announcement goes out once.
+    driverTermsNoticeVersion: { type: String, default: null },
     licenseSubmittedAt: Date,
     // When the driving/guide licence expires. Entered by the driver, checked by the
     // admin on approval. An approved licence can't be resubmitted until this date.

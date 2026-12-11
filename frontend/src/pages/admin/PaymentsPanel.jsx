@@ -64,7 +64,8 @@ const PaymentsPanel = ({ state, month, onReload, onMonthChange, onStatusChange }
     let received = 0;
     let awaitingReview = 0;
     items.forEach((item) => {
-      const due = Number(item.commissionDue) || 0;
+      // Late fee and interest (Driver Terms 6.8-6.10) count towards what is owed.
+      const due = Number(item.totalDue ?? item.commissionDue) || 0;
       total += due;
       if (item.status === 'approved') received += due;
       else if (item.status === 'submitted') awaitingReview += due;
@@ -202,7 +203,12 @@ const PaymentsPanel = ({ state, month, onReload, onMonthChange, onStatusChange }
                 </div>
                 <div className="text-[12.5px] text-muted-soft">{item.periodLabel}</div>
                 <div className="text-[12.5px] text-muted-soft">{item.bookingCount} booking{item.bookingCount === 1 ? '' : 's'}</div>
-                <div className="text-[13.5px] font-extrabold text-brand-dark">{formatCurrency(item.commissionDue || 0)}</div>
+                <div>
+                  <div className="text-[13.5px] font-extrabold text-brand-dark">{formatCurrency(item.totalDue ?? item.commissionDue ?? 0)}</div>
+                  {(item.lateFee || 0) + (item.lateInterest || 0) > 0 && item.status !== 'approved' ? (
+                    <div className="text-[11px] font-bold text-[#be123c]">incl. late {formatCurrency((item.lateFee || 0) + (item.lateInterest || 0))}</div>
+                  ) : null}
+                </div>
                 <div className="text-[12px] text-muted-soft">Gross {formatCurrency(item.totalGross || 0)}</div>
                 <ChevronDown className={`h-4 w-4 flex-shrink-0 text-muted-soft transition ${isExpanded ? 'rotate-180' : ''}`} />
               </button>

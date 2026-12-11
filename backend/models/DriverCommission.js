@@ -53,6 +53,11 @@ const driverCommissionSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    // Late payment charges (Driver Terms 6.8-6.10), kept up to date by the hourly
+    // commission sweep. Owed in addition to commissionDue; 0 when not applicable.
+    lateFee: { type: Number, default: 0, min: 0 },
+    lateInterest: { type: Number, default: 0, min: 0 },
+    lateChargesUpdatedAt: Date,
     status: {
       type: String,
       enum: statusValues,

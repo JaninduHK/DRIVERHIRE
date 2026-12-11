@@ -1,12 +1,8 @@
-import { buildMeta } from '../lib/seo.js';
+import { clientOnly } from '../lib/clientRoute.jsx';
+import { noindexMeta } from '../lib/seo.js';
+import DriverTermsConditions from '../../src/pages/DriverTermsConditions.jsx';
 
-export function meta() {
-  return buildMeta({
-    title: "Driver Terms & Conditions | carwithdriver.lk",
-    description:
-      "The terms every driver agrees to on carwithdriver.lk — eligibility, contact details, quotations, commission and the cancellation policy.",
-    path: "/driver-terms",
-  });
-}
+// Readable by signed-in drivers only, so it is client-only and kept out of search.
+export const meta = () => noindexMeta({ title: 'Driver Terms & Conditions | carwithdriver.lk' });
 
-export { default } from '../../src/pages/DriverTermsConditions.jsx';
+export default clientOnly(DriverTermsConditions);

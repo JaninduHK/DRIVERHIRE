@@ -1934,6 +1934,44 @@ export const sendCommissionPolicyNoticeEmail = async ({ to, driverName, firstDea
   await sendEmail({ to, subject: 'New rule: pay commission by the 10th to keep your account active', html, text });
 };
 
+/** One-off announcement of an update to the Driver Terms & Conditions (late charges). */
+export const sendDriverTermsUpdateEmail = async ({ to, driverName, termsUrl }) => {
+  const brandName = getBrandName();
+  const safeName = escapeHtml(driverName || 'there');
+  const points = [
+    ['Deadline', 'Commission for each month must be paid by the <b>end of the 10th of the following month</b> (Sri Lanka time), with the transfer slip uploaded in My Earnings.'],
+    ['Freeze', 'If it is not paid and confirmed by then, your account is <b>frozen</b> until payment is confirmed: no quotes, messages or new bookings, and your profile is hidden.'],
+    ['Late payment fee', '<b>50% of the unpaid commission</b> (minimum US$20), added the day after the deadline.'],
+    ['Interest', '<b>5% of the unpaid commission for every full month</b> it stays unpaid, up to the amount of the commission.'],
+    ['Recovery', 'Unpaid amounts are a debt owed to Car With Driver (PVT) Ltd and may be recovered through a letter of demand, mediation or court proceedings, including reasonable recovery costs.'],
+  ];
+  const html = buildEmailTemplate({
+    title: 'Updated Driver Terms: commission deadline, late fees and interest',
+    preheader: 'Pay commission by the 10th. Late payment now adds a 50% fee and 5% monthly interest.',
+    bodyLines: [
+      `Hi ${safeName},`,
+      'We have updated the Car with Driver LK <b>Driver Terms &amp; Conditions</b>. The changes took effect on <b>11 December 2026</b> and are in section 6 (Commission):',
+      points.map(([label, line]) => `• <b>${label}:</b> ${line}`).join('<br>'),
+      'Late payment fees and interest apply from <b>December 2026 commission onwards</b> (due by 10 January 2027). Nothing changes if you pay on time.',
+      'By continuing to use carwithdriver.lk you accept the updated terms. You can read them in full after logging in.',
+      'Questions? Reply to this email or contact support@carwithdriver.lk.',
+    ],
+    action: { label: 'Read the Driver Terms', url: termsUrl },
+  });
+  const text =
+    `Hi ${driverName || 'there'},\n\n` +
+    'We have updated the Car with Driver LK Driver Terms & Conditions. The changes took effect on 11 December 2026 and are in section 6 (Commission):\n\n' +
+    '- Deadline: commission for each month must be paid by the end of the 10th of the following month (Sri Lanka time), with the transfer slip uploaded in My Earnings.\n' +
+    '- Freeze: if it is not paid and confirmed by then, your account is frozen until payment is confirmed: no quotes, messages or new bookings, and your profile is hidden.\n' +
+    '- Late payment fee: 50% of the unpaid commission (minimum US$20), added the day after the deadline.\n' +
+    '- Interest: 5% of the unpaid commission for every full month it stays unpaid, up to the amount of the commission.\n' +
+    '- Recovery: unpaid amounts are a debt owed to Car With Driver (PVT) Ltd and may be recovered through a letter of demand, mediation or court proceedings, including reasonable recovery costs.\n\n' +
+    'Late payment fees and interest apply from December 2026 commission onwards (due by 10 January 2027). Nothing changes if you pay on time.\n\n' +
+    `By continuing to use carwithdriver.lk you accept the updated terms. Read them in full (login required): ${termsUrl}\n\n` +
+    `Questions? Contact support@carwithdriver.lk.\n\n${brandName}`;
+  await sendEmail({ to, subject: 'Updated Driver Terms: commission deadline, late fees and interest', html, text });
+};
+
 /** Before the deadline: `final` = it's the last day. */
 export const sendCommissionFreezeWarningEmail = async ({ to, driverName, periodLabel, amountLabel, deadlineLabel, final = false, daysLeft = null, earningsUrl }) => {
   const left = Number(daysLeft) > 0 ? ` (${daysLeft} day${Number(daysLeft) === 1 ? '' : 's'} left)` : '';
