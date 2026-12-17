@@ -15,6 +15,7 @@ import { savePendingBrief } from '../lib/pendingBrief.js';
 import { afterTracking, trackQuoteFormStart, trackQuoteFormSubmit } from '../lib/analytics.js';
 import { PromiseBadges } from '../components/PromiseBadges.jsx';
 import { AutoGrowTextarea } from '../components/AutoGrowTextarea.jsx';
+import { Snowfall } from '../components/Snowfall.jsx';
 const REQUESTS_PATH = '/dashboard?tab=requests';
 
 // ---------- helpers ----------
@@ -232,8 +233,9 @@ const HomePage = () => {
   return (
     <div id="top" className="bg-white font-sans text-ink">
       {/* ===== HERO ===== */}
-      <section className="border-b border-[#eef2f0] bg-gradient-to-b from-[#f1f9f4] to-white">
-        <div className="mx-auto grid max-w-[1200px] items-center gap-[clamp(28px,4vw,54px)] px-[clamp(18px,4vw,40px)] pb-[clamp(30px,4vw,56px)] pt-[clamp(34px,5vw,72px)] lg:grid-cols-2">
+      <section className="relative border-b border-[#eef2f0] bg-gradient-to-b from-[#f1f9f4] to-white">
+        <Snowfall />
+        <div className="relative mx-auto grid max-w-[1200px] items-center gap-[clamp(28px,4vw,54px)] px-[clamp(18px,4vw,40px)] pb-[clamp(30px,4vw,56px)] pt-[clamp(34px,5vw,72px)] lg:grid-cols-2">
           {/* left */}
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-[#d6ece0] bg-white px-3 py-[7px] text-[12.5px] font-bold text-brand-dark">

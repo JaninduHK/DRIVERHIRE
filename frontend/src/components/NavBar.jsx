@@ -18,7 +18,9 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import logoWhite from '../assets/Logo White.png';
+import logoRegular from '../assets/Logo White.png';
+import logoWinter from '../assets/winter-logo.png';
+import { isHolidaySeason } from '../lib/season.js';
 import { Avatar } from './dashboard/primitives.jsx';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 import { LanguageLinks, LanguageMenu } from './LanguageSwitcher.jsx';
@@ -111,6 +113,8 @@ const buildAuthState = () => {
 };
 
 const NavBar = () => {
+  // Santa-hat logo over the holidays (1 Dec to 6 Jan), the usual one otherwise.
+  const logoWhite = isHolidaySeason() ? logoWinter : logoRegular;
   const { t, locale } = useI18n();
   // Translated menu labels are longer, so on those pages the full menu needs
   // 1280px; below that the drawer (the phone menu) is used instead.
