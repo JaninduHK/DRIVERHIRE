@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { ArrowRight, CalendarDays, RotateCcw } from 'lucide-react';
 import { formatCurrency, formatDate, formatDateTime, tagClass } from './adminFormatters.js';
+import { money } from './commissionFormat.js';
+import { StateTag } from './tripCommissionRows.jsx';
 import { calculateCancellationFee } from '../../lib/cancellationPolicy.js';
 
 const STATUS_FILTERS = [
@@ -56,12 +58,13 @@ const BookingsPanel = ({ state, onReload, onView }) => {
       {visible.length === 0 ? <div className="flex min-h-[220px] flex-col items-center justify-center gap-2 text-sm text-muted"><CalendarDays className="h-9 w-9 text-muted-soft" /><p>No bookings found.</p></div> : (
         <div className="divide-y divide-hairline overflow-x-auto">{visible.map((booking) => {
           const fee = booking.status === 'cancelled' ? calculateCancellationFee(booking) : null;
-          return <button key={booking.id} type="button" onClick={() => onView?.(booking.id)} className="grid min-w-[980px] w-full grid-cols-[minmax(0,1.35fr)_minmax(0,1.1fr)_minmax(0,1.1fr)_.7fr_.65fr_auto] items-center gap-4 px-5 py-4 text-left transition hover:bg-canvas focus:bg-canvas focus:outline-none">
+          return <button key={booking.id} type="button" onClick={() => onView?.(booking.id)} className="grid min-w-[1080px] w-full grid-cols-[minmax(0,1.3fr)_minmax(0,1.05fr)_minmax(0,1.1fr)_.6fr_.6fr_.85fr_auto] items-center gap-4 px-5 py-4 text-left transition hover:bg-canvas focus:bg-canvas focus:outline-none">
             <div className="min-w-0"><b className="block truncate text-[13.5px] text-ink">{booking.traveler?.fullName || 'Traveller'}</b><p className="mt-0.5 truncate text-[11.5px] text-muted-soft">{booking.traveler?.email || 'No email'}</p></div>
             <div className="min-w-0"><p className="truncate text-[12.5px] font-semibold text-muted">{booking.driver?.name || 'Unassigned driver'}</p><p className="truncate text-[11.5px] text-muted-soft">{booking.vehicle?.model || 'Vehicle unavailable'}</p></div>
             <div className="text-[12px] font-semibold text-muted">{formatDate(booking.startDate)} – {formatDate(booking.endDate)}<p className="mt-0.5 truncate text-[11px] font-normal text-muted-soft">{booking.startPoint || 'Start'} → {booking.endPoint || 'End'}</p></div>
             <div><b className="text-[13.5px] text-brand-dark">{formatCurrency(booking.totalPrice || 0)}</b>{fee?.amount != null ? <p className="text-[10.5px] text-muted-soft">Owed {formatCurrency(fee.amount)}</p> : null}</div>
-            <span className={tagClass(STATUS_TAGS[booking.status] || 'grey')}>{booking.status}</span>
+            <div><span className={tagClass(STATUS_TAGS[booking.status] || 'grey')}>{booking.status}</span></div>
+            <div className="text-[10.5px] text-muted-soft">Commission {booking.commissionAmount ? money(booking.commissionAmount) : ''}<div className="mt-1"><StateTag state={booking.commissionState} /></div></div>
             <div className="flex items-center gap-3"><span className="text-right text-[10.5px] text-muted-soft">Booked<br />{formatDateTime(booking.createdAt)}</span><span className="grid h-9 w-9 place-items-center rounded-xl border border-line text-muted"><ArrowRight className="h-4 w-4" /></span></div>
           </button>;
         })}</div>

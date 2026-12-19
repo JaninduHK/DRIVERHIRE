@@ -79,6 +79,20 @@ const driverCommissionSchema = new mongoose.Schema(
       maxlength: 500,
     },
     lastRecalculatedAt: Date,
+    // Slips and admin decisions, oldest first (`by`: the admin or driver).
+    history: {
+      type: [
+        {
+          _id: false,
+          at: { type: Date, required: true },
+          by: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+          action: { type: String, required: true },
+          amount: { type: Number, default: null },
+          note: { type: String, trim: true, maxlength: 500, default: '' },
+        },
+      ],
+      default: [],
+    },
     // Set when the monthly "commission due" email goes out, so a restart or an
     // extra tick can never chase the same driver twice for the same month.
     reminderSentAt: {

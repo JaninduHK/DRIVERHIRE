@@ -412,6 +412,22 @@ export const fetchDriverCommissionBookings = (driverId, year, month) =>
     method: 'GET',
   });
 
+// Commission per trip (trips starting from 2027).
+export const fetchAdminTripCommissions = () => request('/trip-commissions', { method: 'GET' });
+
+export const fetchCommissionLedger = (month) => request(`/commission-ledger${buildQueryString({ month })}`, { method: 'GET' });
+
+export const fetchCommissionPayments = (month) => request(`/commission-payments${buildQueryString({ month })}`, { method: 'GET' });
+
+// Slips and held trips waiting for an admin, across both commission systems.
+export const fetchCommissionCounts = () => request('/commission-counts', { method: 'GET' });
+
+export const updateTripCommission = (id, payload) =>
+  request(`/trip-commissions/${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
+
+export const reviewCommissionPayment = (id, payload) =>
+  request(`/commission-payments/${id}`, { method: 'PATCH', body: JSON.stringify(payload) });
+
 export const fetchUsers = () =>
   request('/users', {
     method: 'GET',

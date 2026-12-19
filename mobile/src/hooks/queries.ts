@@ -13,6 +13,7 @@ import type {
   Vehicle,
   EarningsSummary,
   EarningsHistoryEntry,
+  TripCommissions,
 } from '../types';
 
 export const qk = {
@@ -24,6 +25,7 @@ export const qk = {
   vehicles: ['vehicles'] as const,
   earningsSummary: (month?: string) => ['earnings', 'summary', month ?? 'current'] as const,
   earningsHistory: ['earnings', 'history'] as const,
+  tripCommissions: ['earnings', 'trips'] as const,
 };
 
 export const useOverview = () =>
@@ -78,6 +80,9 @@ export const useVehicles = () =>
     queryKey: qk.vehicles,
     queryFn: async () => asList<Vehicle>(await driverApi.getVehicles(), 'vehicles'),
   });
+
+export const useTripCommissions = () =>
+  useQuery<TripCommissions>({ queryKey: qk.tripCommissions, queryFn: driverApi.getTripCommissions });
 
 export const useEarningsSummary = (month?: string) =>
   useQuery<EarningsSummary>({

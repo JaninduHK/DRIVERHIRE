@@ -1,3 +1,4 @@
+import { nearestTownName, townPin } from '../utils/driverPin.js';
 import crypto from 'crypto';
 import { validationResult } from 'express-validator';
 import User, { DRIVER_STATUS, USER_ROLES, LICENSE_STATUS } from '../models/User.js';
@@ -14,7 +15,7 @@ import {
 import { buildAssetUrl } from '../utils/assetUtils.js';
 import * as cloudinaryService from '../services/cloudinaryService.js';
 import { anonymizeUser } from '../services/accountDeletionService.js';
-import { normalizeDriverBase, normalizeServiceAreas } from '../constants/locations.js';
+import { matchLocation, normalizeDriverBase, normalizeServiceAreas } from '../constants/locations.js';
 
 const buildVerificationUrl = (token) => {
   const url = new URL(buildAppUrl('/verify-email'));
@@ -499,6 +500,7 @@ export const updateProfile = async (req, res) => {
     currentLatitude,
     currentLongitude,
     currentLocationLabel,
+    currentTown,
     removeProfilePhoto,
     clearLocation,
     experienceYears,
@@ -620,18 +622,33 @@ export const updateProfile = async (req, res) => {
     const hasLocationLabel =
       currentLocationLabel !== undefined && currentLocationLabel !== null;
 
+    // An empty label with no saved pin (the app's profile form) has nothing to update.
+    const hasPin = Number.isFinite(user.driverLocation?.latitude);
+    const emptyLabelOnly = !hasLat && !hasLng && !hasPin && !String(currentLocationLabel ?? '').trim();
+
+    // A typed place with no pin to attach it to ("Near Kandy city center") uses the town's.
+    const typedTown =
+      !hasLat && !hasLng && !hasPin ? matchLocation(currentLocationLabel)?.name : undefined;
+
     if (wantsToClearLocation) {
       user.driverLocation = undefined;
-    } else if (hasLat || hasLng || hasLocationLabel) {
+    } else if (currentTown || typedTown) {
+      const pin = townPin(currentTown || typedTown, user.id);
+      if (!pin) {
+        return res.status(400).json({ message: 'Choose a town from the list.' });
+      }
+      const label = currentTown ? pin.label : currentLocationLabel.trim();
+      user.driverLocation = { ...pin, label, updatedAt: new Date() };
+    } else if ((hasLat || hasLng || hasLocationLabel) && !emptyLabelOnly) {
       // Renaming a pin that already has coordinates is allowed on its own; that is
       // the fallback when the app cannot read GPS but the driver still typed a place.
       const relabelOnly =
-        !hasLat && !hasLng && hasLocationLabel && Number.isFinite(user.driverLocation?.latitude);
+        !hasLat && !hasLng && hasLocationLabel && hasPin;
 
       if (!relabelOnly && (!hasLat || !hasLng)) {
         return res
           .status(400)
-          .json({ message: 'Please provide both latitude and longitude for your location.' });
+          .json({ message: 'Use your device location or choose your town, so we can place you on the map.' });
       }
 
       const latitude = relabelOnly ? user.driverLocation.latitude : Number(currentLatitude);
@@ -644,8 +661,14 @@ export const updateProfile = async (req, res) => {
         return res.status(400).json({ message: 'Longitude must be between -180 and 180.' });
       }
 
-      const label =
-        typeof currentLocationLabel === 'string' ? currentLocationLabel.trim() : undefined;
+      let label = typeof currentLocationLabel === 'string' ? currentLocationLabel.trim() : undefined;
+      // The daily check-in sends only the device location: name it after the nearest town.
+      if (!hasLocationLabel) {
+        label = nearestTownName(latitude, longitude);
+        if (!label) {
+          return res.status(400).json({ message: 'You seem to be outside Sri Lanka. Choose your town from the list instead.' });
+        }
+      }
 
       user.driverLocation = {
         label: label || undefined,

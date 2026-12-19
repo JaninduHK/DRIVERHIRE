@@ -39,12 +39,13 @@ const ensurePermission = async (): Promise<boolean> => {
   return true;
 };
 
-export const pickImage = async (): Promise<string | null> => {
+/** `crop: false` keeps the whole picture, e.g. for a bank slip. */
+export const pickImage = async ({ crop = true }: { crop?: boolean } = {}): Promise<string | null> => {
   if (!(await ensurePermission())) return null;
   const result = await ImagePicker.launchImageLibraryAsync({
     mediaTypes: ['images'],
     quality: 0.7,
-    allowsEditing: true,
+    allowsEditing: crop,
   });
   if (result.canceled || !result.assets?.length) return null;
   return result.assets[0].uri;

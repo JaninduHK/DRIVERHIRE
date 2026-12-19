@@ -168,6 +168,16 @@ export const fetchDriverEarningsHistory = () =>
     method: 'GET',
   });
 
+// Commission per trip (trips starting from 2027).
+export const fetchTripCommissions = () => request('/commissions', { method: 'GET' });
+
+export const submitTripCommissionPayment = (tripIds, file) => {
+  const form = new FormData();
+  form.append('tripIds', JSON.stringify(tripIds));
+  form.append('slip', file);
+  return request('/commissions/payments', { method: 'POST', body: form });
+};
+
 export const uploadCommissionSlip = (commissionId, payload) => {
   if (!commissionId) {
     return Promise.reject(new Error('Commission reference is required.'));

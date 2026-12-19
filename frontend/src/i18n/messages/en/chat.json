@@ -44,10 +44,14 @@
       "pending": "pending",
       "confirmed": "confirmed",
       "cancelled": "cancelled",
-      "rejected": "rejected"
+      "rejected": "rejected",
+      "completed": "completed"
     },
     "travellers": "Travellers",
-    "notProvided": "Not provided"
+    "notProvided": "Not provided",
+    "review": "Traveller review",
+    "reviewStars": "{rating} out of 5 stars",
+    "reviewPhoto": "Review photo"
   },
   "photos": {
     "vehicle": "Vehicle",

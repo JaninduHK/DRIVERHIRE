@@ -8,7 +8,6 @@ import { GradientHeader } from '../../components/GradientHeader';
 import { BodySheet } from '../../components/BodySheet';
 import { Card } from '../../components/Card';
 import { Button } from '../../components/Button';
-import { TextField } from '../../components/TextField';
 import { DatePickerField } from '../../components/DatePickerField';
 import { Chip } from '../../components/Chip';
 import { Toggle } from '../../components/Toggle';
@@ -24,16 +23,11 @@ import {
   type AvailabilityBlock,
   type AvailabilityStatus,
 } from '../../api/driver';
-import { updateProfile } from '../../api/auth';
 import { useLiveLocationSharing } from '../../hooks/useLiveLocationSharing';
 import { asList, formatDate } from '../../lib/format';
-import { getDeviceLocation, type DeviceCoords } from '../../lib/location';
+import { LiveLocationSheet } from '../../components/LiveLocationSheet';
 import { useAuth } from '../../auth/AuthContext';
 import { colors } from '../../theme/colors';
-import type { User } from '../../types';
-
-const normalizeUser = (p: { user: User } | User): User =>
-  p && typeof p === 'object' && 'user' in p ? (p as { user: User }).user : (p as User);
 
 // Midnight today: the earliest date a driver can sensibly mark, and the floor for
 // both pickers.
@@ -46,12 +40,11 @@ const startOfToday = () => {
 export default function Availability() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { user, setUser } = useAuth();
+  const { user } = useAuth();
 
   const { sharing: shareLocation, saving: savingShare, setSharing: setShareLocation } =
     useLiveLocationSharing();
-  const [location, setLocation] = useState(user?.driverLocation?.label ?? user?.address ?? '');
-  const [savingLoc, setSavingLoc] = useState(false);
+  const [locationOpen, setLocationOpen] = useState(false);
 
   const { data: vehicles, isLoading: vehiclesLoading } = useVehicles();
   const [vehicleId, setVehicleId] = useState<string | undefined>(undefined);
@@ -90,47 +83,6 @@ export default function Availability() {
       Alert.alert('Could not remove', err instanceof Error ? err.message : 'Try again.'),
   });
 
-  const hasSavedPin = Number.isFinite(user?.driverLocation?.latitude);
-
-  const saveLocation = async () => {
-    setSavingLoc(true);
-    try {
-      // The pin on the traveller map comes from the device, not the typed name.
-      let coords: DeviceCoords | null = null;
-      try {
-        coords = await getDeviceLocation();
-      } catch {
-        // Without a previous pin there is nothing to attach the name to, and the
-        // API rejects a location with no coordinates.
-        if (!hasSavedPin) {
-          Alert.alert(
-            'Location permission needed',
-            'Allow location access so travellers can see where you are starting from today.'
-          );
-          return;
-        }
-      }
-
-      const form = new FormData();
-      form.append('currentLocationLabel', location.trim());
-      if (coords) {
-        form.append('currentLatitude', String(coords.latitude));
-        form.append('currentLongitude', String(coords.longitude));
-      }
-      setUser(normalizeUser(await updateProfile(form)));
-      Alert.alert(
-        'Saved',
-        coords
-          ? 'Your start location and map pin have been updated.'
-          : 'Name saved. We could not read your GPS, so your previous pin was kept.'
-      );
-    } catch (err) {
-      Alert.alert('Could not save', err instanceof Error ? err.message : 'Try again.');
-    } finally {
-      setSavingLoc(false);
-    }
-  };
-
   const canAdd = Boolean(start) && Boolean(end) && end >= start && !addBlock.isPending;
 
   return (
@@ -157,30 +109,19 @@ export default function Availability() {
             </View>
             <Text className="mt-2.5 font-med text-[12.5px] leading-5 text-muted-soft">
               {shareLocation
-                ? 'Travellers can see your start location on the live map.'
+                ? 'Travellers can see your location on the live map.'
                 : 'You are hidden from the live map. Your blocked dates below still apply.'}
             </Text>
           </Card>
 
-          {/* Start location */}
+          {/* Today's location */}
           <Card className="mt-3 p-4">
-            <TextField
-              label="Today's start location"
-              value={location}
-              onChangeText={setLocation}
-              placeholder="Colombo city centre"
-              rightSlot={<MapPin size={15} color={colors.brand} strokeWidth={1.8} />}
-            />
-            <Text className="mt-2 font-med text-[11.5px] leading-4 text-muted-soft">
-              Saving uses your device location for the map pin.
-            </Text>
-            <Button
-              title="Save start location"
-              variant="secondary"
-              className="mt-3 w-full"
-              loading={savingLoc}
-              onPress={saveLocation}
-            />
+            <Text className="font-heavy text-[12.5px] text-ink-soft">Today&apos;s location</Text>
+            <View className="mt-1.5 flex-row items-center gap-2">
+              <MapPin size={16} color={colors.brand} strokeWidth={1.8} />
+              <Text className="flex-1 font-heavy text-[14.5px] text-ink">{user?.driverLocation?.label || 'Not set'}</Text>
+            </View>
+            <Button title="Change location" variant="secondary" className="mt-3 w-full" onPress={() => setLocationOpen(true)} />
           </Card>
 
           {/* Vehicle calendar */}
@@ -265,6 +206,7 @@ export default function Availability() {
           )}
         </BodySheet>
       </KeyboardAvoidingView>
+      <LiveLocationSheet visible={locationOpen} onClose={() => setLocationOpen(false)} />
     </Screen>
   );
 }

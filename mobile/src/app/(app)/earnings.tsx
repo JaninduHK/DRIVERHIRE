@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { View, Text, Pressable, Alert, Modal } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronLeft, RefreshCw, Upload, BadgeCheck, ChevronDown, Check } from 'lucide-react-native';
+import { ChevronLeft, ChevronRight, RefreshCw, Upload, BadgeCheck, ChevronDown, Check } from 'lucide-react-native';
 import { Screen } from '../../components/Screen';
 import { GradientHeader } from '../../components/GradientHeader';
 import { BodySheet } from '../../components/BodySheet';
@@ -10,6 +10,8 @@ import { Card } from '../../components/Card';
 import { Divider } from '../../components/Divider';
 import { IconButton } from '../../components/IconButton';
 import { Loading, EmptyState } from '../../components/states';
+import { BankDetailsList } from '../../components/BankDetailsList';
+import { TripCommissionView } from '../../components/TripCommissionView';
 import { useEarningsSummary, useEarningsHistory, qk } from '../../hooks/queries';
 import { uploadCommissionSlip } from '../../api/driver';
 import { pickImage, appendImage } from '../../lib/media';
@@ -23,10 +25,29 @@ const STATUS_TONE: Record<string, { bg: string; fg: string }> = {
   rejected: { bg: '#fdecec', fg: '#d94b5a' },
 };
 
+// Trips starting from 2027 are paid one by one; earlier ones by month.
+const PER_TRIP_FROM = Date.UTC(2026, 11, 31, 18, 30); // 1 January 2027 in Sri Lanka
+
 export default function Earnings() {
+  const [view, setView] = useState<'trips' | 'monthly'>(() => (Date.now() >= PER_TRIP_FROM ? 'trips' : 'monthly'));
+  const [firstMonth, setFirstMonth] = useState<string | undefined>(undefined);
+  if (view === 'trips') {
+    return (
+      <TripCommissionView
+        onShowMonthly={(month) => {
+          setFirstMonth(month);
+          setView('monthly');
+        }}
+      />
+    );
+  }
+  return <MonthlyEarnings initialMonth={firstMonth} onShowTrips={() => setView('trips')} />;
+}
+
+function MonthlyEarnings({ initialMonth, onShowTrips }: { initialMonth?: string; onShowTrips: () => void }) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const [month, setMonth] = useState<string | undefined>(undefined);
+  const [month, setMonth] = useState<string | undefined>(initialMonth);
   const [monthPickerOpen, setMonthPickerOpen] = useState(false);
 
   const summaryQuery = useEarningsSummary(month);
@@ -51,15 +72,19 @@ export default function Earnings() {
 
   const slip = useMutation({
     mutationFn: async () => {
-      const uri = await pickImage();
-      if (!uri) return;
+      const uri = await pickImage({ crop: false });
+      if (!uri) return false;
       const id = summary?.commission?.id;
       if (!id) throw new Error('No commission to attach a slip to.');
       const form = new FormData();
       await appendImage(form, 'slip', uri);
       await uploadCommissionSlip(id, form);
+      return true;
     },
-    onSuccess: () => {
+    onSuccess: (sent) => {
+      if (!sent) return;
+      // A slip lifts the freeze, so the Home notice needs a refresh too.
+      queryClient.invalidateQueries({ queryKey: qk.overview });
       queryClient.invalidateQueries({ queryKey: ['earnings'] });
       Alert.alert('Uploaded', 'Your payment slip was submitted.');
     },
@@ -107,6 +132,13 @@ export default function Earnings() {
         }}
         refreshing={summaryQuery.isRefetching}
       >
+        <Pressable onPress={onShowTrips} className="mb-3 flex-row items-center gap-3 rounded-[18px] bg-brand-tint px-4 py-3.5 active:opacity-80">
+          <View className="flex-1">
+            <Text className="font-heavy text-[13.5px] text-brand-dark">Trips from 1 January 2027 are paid per trip</Text>
+            <Text className="mt-0.5 font-med text-[12px] text-brand-dark">This page shows earlier trips, paid by month.</Text>
+          </View>
+          <ChevronRight size={18} color={colors.brandDark} strokeWidth={2} />
+        </Pressable>
         {summaryQuery.isLoading ? (
           <Loading label="Loading earnings…" />
         ) : !summary ? (
@@ -206,16 +238,9 @@ export default function Earnings() {
             <Card className="mt-3 p-4">
               <Text className="font-heavy text-[14px] text-ink">Bank details</Text>
               <Text className="font-med text-[12px] text-muted-soft">
-                Transfer the commission by {formatDate(summary.period?.commissionDueDate) || 'month end'} as a single payment.
+                Transfer the commission by {formatDate(summary.period?.commissionDueDate) || 'month end'} as a single payment. Tap a detail to copy it.
               </Text>
-              <View className="mt-3 flex-row flex-wrap gap-y-3">
-                <DetailLine label="Account name" value={bank?.accountName} />
-                <DetailLine label="Account number" value={bank?.accountNumber} />
-                <DetailLine label="Bank" value={bank?.bankName} />
-                <DetailLine label="Branch" value={bank?.branch} />
-                {bank?.swiftCode ? <DetailLine label="SWIFT / BIC" value={bank.swiftCode} /> : null}
-                <DetailLine label="Reference" value={bank?.referenceNote} fullWidth />
-              </View>
+              <BankDetailsList bank={bank} className="mt-3" />
               {slipNotYet && statusKey !== 'approved' ? (
                 <Text className="mt-3 rounded-xl bg-canvas px-3 py-2.5 font-med text-[12.5px] text-muted">
                   You can upload the payment slip for {summary?.period?.label} from {summary?.period?.slipUploadOpensLabel}, once the month has ended.
@@ -286,22 +311,5 @@ function StatCard({ label, value, highlight }: { label: string; value: string; h
       <Text className={`font-semi text-[12px] ${highlight ? 'text-brand-dark' : 'text-muted-soft'}`}>{label}</Text>
       <Text className={`mt-1 font-xheavy text-[19px] ${highlight ? 'text-brand-dark' : 'text-ink'}`}>{value}</Text>
     </Card>
-  );
-}
-
-function DetailLine({
-  label,
-  value,
-  fullWidth = false,
-}: {
-  label: string;
-  value?: string;
-  fullWidth?: boolean;
-}) {
-  return (
-    <View className={fullWidth ? 'w-full' : 'w-1/2 pr-2'}>
-      <Text className="font-semi text-[11.5px] text-muted-soft">{label}</Text>
-      <Text className="font-heavy text-[13px] leading-[19px] text-ink">{value || '—'}</Text>
-    </View>
   );
 }

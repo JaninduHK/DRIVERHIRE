@@ -50,7 +50,7 @@ const QueueCard = ({ title, count, rows, onNavigate, sectionId }) => (
   </div>
 );
 
-const OverviewPanel = ({ bookings, briefs, drivers, vehicles, onNavigate }) => {
+const OverviewPanel = ({ bookings, briefs, drivers, vehicles, commissionTodo = '', onNavigate }) => {
   const now = Date.now();
 
   const kpis = useMemo(() => {
@@ -152,6 +152,12 @@ const OverviewPanel = ({ bookings, briefs, drivers, vehicles, onNavigate }) => {
 
   return (
     <div className="flex flex-col gap-5">
+      {commissionTodo ? (
+        <button type="button" onClick={() => onNavigate('payments')} className="flex w-full items-center justify-between gap-3 rounded-[18px] bg-amber-50 px-5 py-4 text-left text-[13.5px] font-bold text-amber-800 transition hover:bg-amber-100 dark:bg-amber-400/10 dark:text-amber-300">
+          <span>Commission: {commissionTodo}.</span>
+          <span className="flex-shrink-0 underline">Open payments</span>
+        </button>
+      ) : null}
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {kpis.map((kpi) => (<KpiCard key={kpi.label} {...kpi} />))}
       </div>

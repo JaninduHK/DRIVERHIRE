@@ -44,10 +44,14 @@
       "pending": "ausstehend",
       "confirmed": "bestätigt",
       "cancelled": "storniert",
-      "rejected": "abgelehnt"
+      "rejected": "abgelehnt",
+      "completed": "abgeschlossen"
     },
     "travellers": "Reisende",
-    "notProvided": "Nicht angegeben"
+    "notProvided": "Nicht angegeben",
+    "review": "Bewertung des Reisenden",
+    "reviewStars": "{rating} von 5 Sternen",
+    "reviewPhoto": "Foto zur Bewertung"
   },
   "photos": {
     "vehicle": "Fahrzeug",

@@ -41,10 +41,14 @@
       "pending": "保留中",
       "confirmed": "確定",
       "cancelled": "キャンセル済み",
-      "rejected": "辞退"
+      "rejected": "辞退",
+      "completed": "完了"
     },
     "travellers": "人数",
-    "notProvided": "未入力"
+    "notProvided": "未入力",
+    "review": "旅行者のレビュー",
+    "reviewStars": "5つ星中{rating}",
+    "reviewPhoto": "レビューの写真"
   },
   "photos": {
     "vehicle": "車両",

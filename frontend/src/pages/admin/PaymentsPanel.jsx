@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { CheckCircle2, ChevronDown, FileText, Paperclip, RotateCcw, Wallet, XCircle } from 'lucide-react';
 import { formatCurrency, formatDate, formatDateTime, tagClass } from './adminFormatters.js';
+import { bookingPaymentPath } from './commissionFormat.js';
+import { CommissionHistory } from './tripCommissionRows.jsx';
 import { fetchDriverCommissionBookings } from '../../services/adminApi.js';
 
 const STATUS_TAGS = { pending: 'grey', submitted: 'amber', approved: 'green' };
@@ -13,7 +16,7 @@ const STATUS_FILTERS = [
   { value: 'pending', label: 'Awaiting payment' },
 ];
 
-const PaymentsPanel = ({ state, month, onReload, onMonthChange, onStatusChange }) => {
+const PaymentsPanel = ({ state, month, waitingMonths = [], onReload, onMonthChange, onStatusChange }) => {
   const { items, loading, error, updatingId } = state;
   const [statusFilter, setStatusFilter] = useState('submitted');
   const [expandedId, setExpandedId] = useState(null);
@@ -127,6 +130,16 @@ const PaymentsPanel = ({ state, month, onReload, onMonthChange, onStatusChange }
 
   return (
     <div className="flex flex-col gap-4">
+      {waitingMonths.length ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-[14px] bg-amber-50 px-4 py-3 text-[12.5px] font-semibold text-amber-700 dark:bg-amber-400/10 dark:text-amber-300">
+          Slips waiting for you in:
+          {waitingMonths.map((entry) => (
+            <button key={entry.month} type="button" onClick={() => onMonthChange?.(entry.month)} className="rounded-lg bg-surface px-3 py-1 font-bold text-ink hover:underline">
+              {new Date(`${entry.month}-01T00:00:00Z`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })} ({entry.count})
+            </button>
+          ))}
+        </div>
+      ) : null}
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-[14px] bg-surface p-4 shadow-card">
           <p className="text-[11px] font-extrabold uppercase tracking-wide text-muted-soft">
@@ -253,7 +266,7 @@ const PaymentsPanel = ({ state, month, onReload, onMonthChange, onStatusChange }
                             <tbody>
                               {bookingsState.items.map((booking) => (
                                 <tr key={booking.id} className="border-t border-hairline">
-                                  <td className="px-3 py-2 font-semibold text-ink">{booking.travelerName}</td>
+                                  <td className="px-3 py-2 font-semibold text-ink"><Link to={bookingPaymentPath(booking.id)} className="hover:underline">{booking.travelerName}</Link></td>
                                   <td className="px-3 py-2 text-muted-soft">
                                     {booking.vehicle ? `${booking.vehicle.model} (${booking.vehicle.year})` : '—'}
                                   </td>
@@ -284,6 +297,10 @@ const PaymentsPanel = ({ state, month, onReload, onMonthChange, onStatusChange }
                       </p>
                     )}
                   </div>
+
+                  {item.history?.length ? (
+                    <div className="mt-4 rounded-lg border border-hairline bg-surface p-4"><CommissionHistory history={item.history} /></div>
+                  ) : null}
 
                   {item.adminNote ? (
                     <p className="mt-3 rounded-lg bg-amber-50 dark:bg-amber-400/10 px-3 py-2 text-[12px] font-semibold text-amber-700 dark:text-amber-300">

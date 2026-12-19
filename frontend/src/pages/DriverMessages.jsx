@@ -1013,8 +1013,8 @@ const OfferBubble = ({ message, align }) => {
         {offer.status === 'accepted' ? (
           <div className="mt-3 rounded-lg bg-brand-tint px-2.5 py-2 text-[12px] font-bold text-brand-dark">Accepted: this offer became a booking.</div>
         ) : offer.status === 'declined' ? (
-          <div className="mt-3 rounded-lg bg-[#fff1f3] px-2.5 py-2 text-[12px] font-bold text-[#be123c]">
-            {offer.declinedBy === 'traveller' ? 'Declined by the traveller. Their reason, if they gave one, is in the chat below.' : 'Closed: the traveller booked these dates elsewhere.'}
+          <div className="mt-3 rounded-lg bg-canvas px-2.5 py-2 text-[12px] font-bold text-muted">
+            {offer.declinedBy === 'traveller' ? 'Not chosen this time. If the traveller gave a reason, it is in the chat below.' : 'Closed: the traveller booked these dates elsewhere.'}
           </div>
         ) : null}
         <OfferNote text={note || extra} label="Your message" className="mt-3" />

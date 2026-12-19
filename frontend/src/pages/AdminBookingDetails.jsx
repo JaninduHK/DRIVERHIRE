@@ -1,6 +1,6 @@
 import { createElement, useCallback, useEffect, useMemo, useState } from 'react';
 import DateField from '../components/DateField.jsx';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import {
   ArrowLeft,
@@ -16,7 +16,7 @@ import {
   Wallet,
   XCircle,
 } from 'lucide-react';
-import { deleteBooking, fetchBookingDetails, updateBooking } from '../services/adminApi.js';
+import { deleteBooking, fetchBookingDetails, reviewCommissionPayment, updateBooking, updateTripCommission } from '../services/adminApi.js';
 import { fetchCurrentUser } from '../services/profileApi.js';
 import { clearStoredToken } from '../services/authToken.js';
 import { calculateCancellationFee } from '../lib/cancellationPolicy.js';
@@ -24,6 +24,8 @@ import { VEHICLE_FEATURES } from '../constants/vehicleFeatures.js';
 import { OfferInclusionList } from '../components/OfferInclusions.jsx';
 import AdminShell from './admin/AdminShell.jsx';
 import AdminModal from './admin/AdminModal.jsx';
+import { dueLabel, money } from './admin/commissionFormat.js';
+import { CommissionHistory, HeldRow, OpenRow, ReopenButton, SlipRow, StateTag } from './admin/tripCommissionRows.jsx';
 import { ADMIN_NAV_GROUPS } from './admin/adminNav.js';
 import { formatCurrency, formatDateInput, formatDateTime, tagClass } from './admin/adminFormatters.js';
 
@@ -188,12 +190,57 @@ const ReviewTab = ({ review, booking }) => {
   return <Panel title={review.title || `${review.rating}/5 traveller review`} subtitle={`Review ${review.id}`} action={<span className={statusTag(review.status)}>{review.status}</span>}><div className="flex gap-1 text-amber-500">{Array.from({ length: 5 }, (_, index) => <Star key={index} className={`h-5 w-5 ${index < review.rating ? 'fill-current' : 'text-muted-soft'}`} />)}</div><p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-muted">{review.comment}</p>{review.images?.length ? <div className="mt-4 flex gap-3 overflow-x-auto">{review.images.map((image) => <a key={image} href={image} target="_blank" rel="noreferrer"><img src={image} alt="Review attachment" className="h-32 w-40 rounded-xl object-cover" /></a>)}</div> : null}<div className="mt-5 grid gap-x-7 border-t border-hairline pt-5 lg:grid-cols-2"><dl><DetailRow label="Traveller" value={review.travelerName || review.traveler?.name} /><DetailRow label="Traveller email" value={review.traveler?.email} /><DetailRow label="Driver" value={review.driver?.name} /><DetailRow label="Vehicle" value={review.vehicle?.model} /><DetailRow label="Visited"><Timestamp value={review.visitedStartDate} /> → <Timestamp value={review.visitedEndDate} /></DetailRow><DetailRow label="Review date"><Timestamp value={review.reviewDate} /></DetailRow></dl><dl><DetailRow label="Created by admin" value={review.createdByAdmin ? 'Yes' : 'No'} /><DetailRow label="Featured" value={review.featured ? `Yes${review.featuredOrder != null ? ` · position ${review.featuredOrder}` : ''}` : 'No'} /><DetailRow label="Admin note" value={review.adminNote} /><DetailRow label="Created"><Timestamp value={review.createdAt} /></DetailRow><DetailRow label="Updated"><Timestamp value={review.updatedAt} /></DetailRow><DetailRow label="Published"><Timestamp value={review.publishedAt} /></DetailRow></dl></div></Panel>;
 };
 
-const PaymentTab = ({ commission, booking }) => (
+const TRIP_COMMISSION_HINTS = {
+  upcoming: 'The driver is billed on the first day of the trip.',
+  awaiting_driver: 'The driver has not accepted this booking yet. Commission is billed once it is confirmed and the trip starts.',
+  not_accepted: 'The start date has passed, but the driver never accepted the booking, so no commission is charged. Confirm or cancel the booking.',
+  cancelled: 'The trip did not start, so there is no commission to pay.',
+  none: 'This booking has no commission.',
+  missing: 'This trip should have been billed. Refresh the page; if this stays, the booking needs a check.',
+};
+
+// Commission for this one trip (trips from 2027): what is owed, every payment, and who did what.
+const TripCommissionPanel = ({ record, busy, onAction }) => {
+  const { trip, state, payments, history } = record;
+  const live = trip && trip.status !== 'void';
+  const update = (target, payload) => onAction(() => updateTripCommission(target.id, payload));
+  const review = (payment, decision, note) => onAction(() => reviewCommissionPayment(payment.id, { decision, note }));
+  const manual = live && trip.status === 'paid' && !trip.hasSlip;
+  return (
+    <div className="flex flex-col gap-5">
+      <Panel title="Commission payment" subtitle="Paid per trip, due by the end of the third day after the trip ends." action={<StateTag state={state} />}>
+        {live ? (
+          <dl>
+            <DetailRow label="Commission" value={money(trip.amount)} />
+            {trip.lateFee + trip.lateInterest > 0 ? <DetailRow label="Late charges" value={`${money(trip.lateFee + trip.lateInterest)} (fee ${money(trip.lateFee)}, interest ${money(trip.lateInterest)})`} /> : null}
+            <DetailRow label={trip.status === 'paid' ? 'Total paid' : 'Total'} value={money(trip.totalDue)} />
+            <DetailRow label="Pay by" value={dueLabel(trip.dueAt)} />
+            {trip.paidAt ? <DetailRow label="Paid"><Timestamp value={trip.paidAt} /></DetailRow> : null}
+            {trip.adminNote ? <DetailRow label="Admin note" value={trip.adminNote} /> : null}
+          </dl>
+        ) : (
+          <p className="text-sm text-muted">{TRIP_COMMISSION_HINTS[state]}{state === 'upcoming' ? ` It is then due by ${dueLabel(record.plannedDueAt)}.` : ''}</p>
+        )}
+        {live && (trip.status === 'waived' || manual) ? <div className="mt-4"><ReopenButton trip={trip} busy={busy} onUpdate={update} /></div> : null}
+        {live && trip.status === 'open' ? <div className="-mx-5 -mb-5 mt-5 border-t border-hairline"><OpenRow trip={trip} busy={busy} onUpdate={update} /></div> : null}
+        {live && trip.status === 'held' ? <div className="-mx-5 -mb-5 mt-5 border-t border-hairline"><HeldRow trip={trip} busy={busy} onUpdate={update} /></div> : null}
+      </Panel>
+      {payments.length ? (
+        <Panel title="Payments" subtitle="Every slip sent and payment recorded for this trip, newest first.">
+          <div className="-m-5">{payments.map((payment) => <SlipRow key={payment.id} payment={payment} busy={busy} onReview={review} />)}</div>
+        </Panel>
+      ) : null}
+      {history.length ? <Panel title="History"><CommissionHistory history={history} /></Panel> : null}
+    </div>
+  );
+};
+
+const PaymentTab = ({ commission, tripCommission, booking, busy, onCommissionAction }) => (
   <div className="grid gap-5 xl:grid-cols-[.8fr_1.2fr]">
     <Panel title="This booking" subtitle="Financial contribution from this trip."><dl><DetailRow label="Gross total" value={formatCurrency(booking.totalPrice)} /><DetailRow label="Traveller payable" value={formatCurrency(booking.payableTotal)} /><DetailRow label="Commission rate" value={percentage(booking.commissionRate)} /><DetailRow label="Commission due" value={formatCurrency(booking.commissionAmount)} /><DetailRow label="Driver earnings" value={formatCurrency(booking.driverEarnings)} /><DetailRow label="Payment note" value={booking.paymentNote} /></dl></Panel>
-    <Panel title="Driver payment period" subtitle="Aggregate commission record for the month in which this trip ends." action={commission ? <span className={statusTag(commission.status)}>{commission.status}</span> : null}>
-      {commission ? <div className="grid gap-x-7 lg:grid-cols-2"><dl><DetailRow label="Commission ID" value={commission.id} mono /><DetailRow label="Period" value={commission.periodLabel} /><DetailRow label="Bookings" value={commission.bookingCount} /><DetailRow label="Period gross" value={formatCurrency(commission.totalGross)} /><DetailRow label="Average rate" value={percentage(commission.commissionRate)} /><DetailRow label="Commission due" value={formatCurrency(commission.commissionDue)} /><DetailRow label="Driver earnings" value={formatCurrency(commission.driverEarnings)} /></dl><dl><DetailRow label="Driver" value={commission.driver?.name} /><DetailRow label="Admin note" value={commission.adminNote} /><DetailRow label="Last recalculated"><Timestamp value={commission.lastRecalculatedAt} /></DetailRow><DetailRow label="Created"><Timestamp value={commission.createdAt} /></DetailRow><DetailRow label="Updated"><Timestamp value={commission.updatedAt} /></DetailRow><DetailRow label="Slip uploaded"><Timestamp value={commission.paymentSlipUploadedAt} /></DetailRow><DetailRow label="Payment slip">{commission.paymentSlipUrl ? <a href={commission.paymentSlipUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-brand-dark hover:underline">{commission.paymentSlipFilename || 'Open payment slip'} <ExternalLink className="h-3.5 w-3.5" /></a> : null}</DetailRow></dl></div> : <div className="py-12 text-center"><Wallet className="mx-auto h-9 w-9 text-muted-soft" /><p className="mt-3 text-sm font-bold text-ink">No persisted payment record</p><p className="mx-auto mt-1 max-w-lg text-xs leading-relaxed text-muted">A driver commission record has not been created for this booking’s completion month. The frozen booking amounts remain visible alongside this message.</p></div>}
-    </Panel>
+    {tripCommission ? <TripCommissionPanel record={tripCommission} busy={busy} onAction={onCommissionAction} /> : <Panel title="Driver payment period" subtitle="Aggregate commission record for the month in which this trip ends." action={commission ? <span className={statusTag(commission.status)}>{commission.status}</span> : null}>
+      {commission ? <div className="grid gap-x-7 lg:grid-cols-2"><dl><DetailRow label="Commission ID" value={commission.id} mono /><DetailRow label="Period" value={commission.periodLabel} /><DetailRow label="Bookings" value={commission.bookingCount} /><DetailRow label="Period gross" value={formatCurrency(commission.totalGross)} /><DetailRow label="Average rate" value={percentage(commission.commissionRate)} /><DetailRow label="Commission due" value={formatCurrency(commission.commissionDue)} /><DetailRow label="Driver earnings" value={formatCurrency(commission.driverEarnings)} /></dl><dl><DetailRow label="Driver" value={commission.driver?.name} /><DetailRow label="Admin note" value={commission.adminNote} /><DetailRow label="Last recalculated"><Timestamp value={commission.lastRecalculatedAt} /></DetailRow><DetailRow label="Created"><Timestamp value={commission.createdAt} /></DetailRow><DetailRow label="Updated"><Timestamp value={commission.updatedAt} /></DetailRow><DetailRow label="Slip uploaded"><Timestamp value={commission.paymentSlipUploadedAt} /></DetailRow><DetailRow label="Payment slip">{commission.paymentSlipUrl ? <a href={commission.paymentSlipUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-brand-dark hover:underline">{commission.paymentSlipFilename || 'Open payment slip'} <ExternalLink className="h-3.5 w-3.5" /></a> : null}</DetailRow></dl>{commission.history?.length ? <div className="mt-5 border-t border-hairline pt-5 lg:col-span-2"><CommissionHistory history={commission.history} /></div> : null}</div> : <div className="py-12 text-center"><Wallet className="mx-auto h-9 w-9 text-muted-soft" /><p className="mt-3 text-sm font-bold text-ink">No payment record yet</p><p className="mx-auto mt-1 max-w-lg text-xs leading-relaxed text-muted">Nothing has been paid or recorded for the month this trip ends in.</p></div>}
+    </Panel>}
   </div>
 );
 
@@ -214,7 +261,8 @@ const AdminBookingDetails = () => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [activeTab, setActiveTab] = useState('overview');
+  const [searchParams] = useSearchParams();
+  const [activeTab, setActiveTab] = useState(searchParams.get('tab') === 'payment' ? 'payment' : 'overview');
   const [busy, setBusy] = useState('');
   const [modal, setModal] = useState(null);
   const [formError, setFormError] = useState('');
@@ -256,6 +304,14 @@ const AdminBookingDetails = () => {
     } catch (actionError) { setFormError(actionError?.message || 'Unable to update booking.'); toast.error(actionError?.message || 'Unable to update booking.'); }
     finally { setBusy(''); }
   };
+  const runCommissionAction = async (action) => {
+    setBusy('commission');
+    try { const result = await action(); toast.success(result?.message || 'Saved.'); }
+    catch (actionError) { toast.error(actionError?.message || 'Unable to save.'); }
+    try { setData(await fetchBookingDetails(bookingId)); }
+    catch { /* the page keeps what it has; the toast above says what happened */ }
+    setBusy('');
+  };
   const confirmDelete = async () => {
     setBusy('delete'); setFormError('');
     try { await deleteBooking(bookingId); toast.success('Booking deleted.'); navigate(bookingsListPath); }
@@ -269,7 +325,7 @@ const AdminBookingDetails = () => {
 
   const { booking } = data;
   const cancellation = booking.status === 'cancelled' ? calculateCancellationFee(booking) : null;
-  const tabs = [['overview', 'Overview', null], ['conversation', 'Offer & chat', data.conversation?.messages?.length || (data.offer ? 1 : 0)], ['review', 'Review', data.review ? 1 : 0], ['payment', 'Payment', data.commission ? 1 : 0], ['activity', 'Activity', data.activity.length]];
+  const tabs = [['overview', 'Overview', null], ['conversation', 'Offer & chat', data.conversation?.messages?.length || (data.offer ? 1 : 0)], ['review', 'Review', data.review ? 1 : 0], ['payment', 'Payment', data.tripCommission ? data.tripCommission.payments.length : data.commission ? 1 : 0], ['activity', 'Activity', data.activity.length]];
 
   return shell(<>
     <button type="button" onClick={() => navigate(bookingsListPath)} className="inline-flex w-fit items-center gap-2 text-sm font-bold text-muted transition hover:text-ink"><ArrowLeft className="h-4 w-4" /> Back to all bookings</button>
@@ -281,11 +337,11 @@ const AdminBookingDetails = () => {
     {activeTab === 'overview' ? <OverviewTab data={data} onEdit={openEdit} recordPath={recordPath} /> : null}
     {activeTab === 'conversation' ? <ConversationTab offer={data.offer} conversation={data.conversation} /> : null}
     {activeTab === 'review' ? <ReviewTab review={data.review} booking={booking} /> : null}
-    {activeTab === 'payment' ? <PaymentTab commission={data.commission} booking={booking} /> : null}
+    {activeTab === 'payment' ? <PaymentTab commission={data.commission} tripCommission={data.tripCommission} booking={booking} busy={Boolean(busy)} onCommissionAction={runCommissionAction} /> : null}
     {activeTab === 'activity' ? <ActivityTab activity={data.activity} /> : null}
 
     <AdminModal open={modal === 'edit'} onClose={closeModal} title="Edit booking" subtitle="Update trip, status, traveller instructions and frozen pricing." widthClass="sm:max-w-4xl"><form onSubmit={submitEdit} className="space-y-5"><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><label className={labelCls}>Status<select value={editForm.status || 'pending'} onChange={(event) => setEditForm((current) => ({ ...current, status: event.target.value }))} className={inputCls}>{BOOKING_STATUSES.map((status) => <option key={status} value={status}>{status}</option>)}</select></label><label className={labelCls}>Start date<DateField value={editForm.startDate || ''} onChange={(event) => setEditForm((current) => ({ ...current, startDate: event.target.value }))} className={inputCls} /></label><label className={labelCls}>End date<DateField value={editForm.endDate || ''} onChange={(event) => setEditForm((current) => ({ ...current, endDate: event.target.value }))} className={inputCls} /></label><label className={labelCls}>Flight number<input maxLength={40} value={editForm.flightNumber || ''} onChange={(event) => setEditForm((current) => ({ ...current, flightNumber: event.target.value }))} className={inputCls} /></label></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"><label className={labelCls}>Start point<input maxLength={200} value={editForm.startPoint || ''} onChange={(event) => setEditForm((current) => ({ ...current, startPoint: event.target.value }))} className={inputCls} /></label><label className={labelCls}>End point<input maxLength={200} value={editForm.endPoint || ''} onChange={(event) => setEditForm((current) => ({ ...current, endPoint: event.target.value }))} className={inputCls} /></label><label className={labelCls}>Arrival time<input maxLength={80} value={editForm.arrivalTime || ''} onChange={(event) => setEditForm((current) => ({ ...current, arrivalTime: event.target.value }))} className={inputCls} /></label><label className={labelCls}>Departure time<input maxLength={80} value={editForm.departureTime || ''} onChange={(event) => setEditForm((current) => ({ ...current, departureTime: event.target.value }))} className={inputCls} /></label></div><div className="grid gap-3 sm:grid-cols-2"><label className={labelCls}>Price per day<input type="number" min="0" step="0.01" value={editForm.pricePerDay ?? ''} onChange={(event) => setEditForm((current) => ({ ...current, pricePerDay: event.target.value }))} className={inputCls} /></label><label className={labelCls}>Total price<input type="number" min="0" step="0.01" value={editForm.totalPrice ?? ''} onChange={(event) => setEditForm((current) => ({ ...current, totalPrice: event.target.value }))} className={inputCls} /></label></div><label className={labelCls}>Special requests<textarea rows={4} maxLength={1000} value={editForm.specialRequests || ''} onChange={(event) => setEditForm((current) => ({ ...current, specialRequests: event.target.value }))} className={inputCls} /></label><label className={labelCls}>Payment note<textarea rows={3} maxLength={500} value={editForm.paymentNote || ''} onChange={(event) => setEditForm((current) => ({ ...current, paymentNote: event.target.value }))} className={inputCls} /></label>{formError ? <p className="text-sm font-semibold text-rose-600">{formError}</p> : null}<div className="flex justify-end gap-2"><button type="button" onClick={closeModal} className="rounded-xl border border-line px-4 py-2.5 text-sm font-bold text-ink">Cancel</button><button type="submit" disabled={Boolean(busy)} className="rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white disabled:opacity-60">{busy === 'edit' ? 'Saving…' : 'Save changes'}</button></div></form></AdminModal>
-    <AdminModal open={modal === 'delete'} onClose={closeModal} title="Delete booking permanently?" subtitle="This operation cannot be undone."><div className="space-y-4"><div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-relaxed text-rose-700"><b>Booking {booking.id}</b> and any review linked to it will be deleted. The driver, traveller, vehicle, offer, and conversation accounts will remain.</div>{formError ? <p className="text-sm font-semibold text-rose-600">{formError}</p> : null}<div className="flex justify-end gap-2"><button type="button" onClick={closeModal} className="rounded-xl border border-line px-4 py-2.5 text-sm font-bold text-ink">Keep booking</button><button type="button" disabled={Boolean(busy)} onClick={confirmDelete} className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60"><Trash2 className="h-4 w-4" /> {busy === 'delete' ? 'Deleting…' : 'Delete booking'}</button></div></div></AdminModal>
+    <AdminModal open={modal === 'delete'} onClose={closeModal} title="Delete booking permanently?" subtitle="This operation cannot be undone."><div className="space-y-4"><div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-relaxed text-rose-700"><b>Booking {booking.id}</b> and any review linked to it will be deleted. Its commission record and payments are kept, but unpaid commission is no longer owed. The driver, traveller, vehicle, offer, and conversation accounts will remain.</div>{formError ? <p className="text-sm font-semibold text-rose-600">{formError}</p> : null}<div className="flex justify-end gap-2"><button type="button" onClick={closeModal} className="rounded-xl border border-line px-4 py-2.5 text-sm font-bold text-ink">Keep booking</button><button type="button" disabled={Boolean(busy)} onClick={confirmDelete} className="inline-flex items-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-60"><Trash2 className="h-4 w-4" /> {busy === 'delete' ? 'Deleting…' : 'Delete booking'}</button></div></div></AdminModal>
   </>, `${booking.traveler?.fullName || 'Traveller'} booking`);
 };
 

@@ -110,6 +110,7 @@ router.put(
     body('address').optional().isString().trim().isLength({ max: 200 }),
     body('currentLatitude').optional().isFloat({ min: -90, max: 90 }).toFloat(),
     body('currentLongitude').optional().isFloat({ min: -180, max: 180 }).toFloat(),
+    body('currentTown').optional().isString().trim().isLength({ max: 60 }),
     body('currentLocationLabel').optional().isString().trim().isLength({ max: 120 }),
     body('experienceYears').optional().isInt({ min: 0, max: 60 }).toInt(),
     // Multipart sends booleans as strings, so accept both spellings of each value.

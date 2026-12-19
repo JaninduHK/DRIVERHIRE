@@ -3,6 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import DateField from '../components/DateField.jsx';
 import { useLocation, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
+import { FrozenNotice } from '../components/dashboard/FrozenNotice.jsx';
+import TripCommissionPanel from '../components/dashboard/TripCommissionPanel.jsx';
 import { useDropzone } from 'react-dropzone';
 import {
   AlertTriangle,
@@ -75,6 +77,8 @@ import { clearStoredToken, getStoredToken, saveReturnPath } from '../services/au
 import DeleteAccountCard from '../components/DeleteAccountCard.jsx';
 import imageCompression from 'browser-image-compression';
 import LocationSelect from '../components/LocationSelect.jsx';
+import { DailyLocationDialog } from '../components/dashboard/DailyLocationDialog.jsx';
+import { getDeviceLocation } from '../lib/deviceLocation.js';
 import ServiceAreasPicker from '../components/ServiceAreasPicker.jsx';
 import { SERVICE_AREAS, guessLocationName } from '../constants/locations.js';
 import CoverPhotoCard from '../components/CoverPhotoCard.jsx';
@@ -286,90 +290,6 @@ const withTimeout = (promise, ms = 15000, msg = 'Request timed out') => {
   return Promise.race([promise.finally(() => clearTimeout(id)), timeout]);
 };
 
-const getTodayDateKey = () => new Date().toISOString().slice(0, 10);
-
-const buildLocationPromptKey = (profile) => {
-  if (!profile) {
-    return 'driver-location-prompt:unknown';
-  }
-  const identifier = profile.email || profile.contactNumber || profile.name || 'driver';
-  return `driver-location-prompt:${identifier}`;
-};
-
-const hasSeenLocationPromptToday = (profile) => {
-  if (typeof window === 'undefined' || !profile) {
-    return true;
-  }
-  const key = buildLocationPromptKey(profile);
-  const today = getTodayDateKey();
-  return window.localStorage.getItem(key) === today;
-};
-
-const markLocationPromptSeenToday = (profile) => {
-  if (typeof window === 'undefined' || !profile) {
-    return;
-  }
-  const key = buildLocationPromptKey(profile);
-  window.localStorage.setItem(key, getTodayDateKey());
-};
-
-const getDeviceLocation = () =>
-  new Promise((resolve, reject) => {
-    if (typeof window === 'undefined' || typeof navigator === 'undefined') {
-      reject(new Error('Live location is unavailable in this browser.'));
-      return;
-    }
-    if (!navigator.geolocation) {
-      reject(new Error('Live location is not supported on this device.'));
-      return;
-    }
-    if (!window.isSecureContext) {
-      reject(
-        new Error('Location requires HTTPS or localhost. Enter coordinates manually instead.')
-      );
-      return;
-    }
-
-    let fallbackWatchId = null;
-    const cleanup = () => {
-      if (fallbackWatchId !== null && navigator.geolocation.clearWatch) {
-        navigator.geolocation.clearWatch(fallbackWatchId);
-      }
-    };
-
-    const onSuccess = (position) => {
-      cleanup();
-      const { latitude, longitude } = position.coords || {};
-      if (typeof latitude === 'number' && typeof longitude === 'number') {
-        resolve({ latitude, longitude });
-      } else {
-        reject(new Error('Unable to read coordinates from your device.'));
-      }
-    };
-
-    const onError = (error) => {
-      // If the initial fetch fails with a transient error, try a single watch as a fallback.
-      if (
-        error?.code === error?.POSITION_UNAVAILABLE &&
-        typeof navigator.geolocation.watchPosition === 'function'
-      ) {
-        fallbackWatchId = navigator.geolocation.watchPosition(onSuccess, (watchError) => {
-          cleanup();
-          reject(watchError);
-        });
-        return;
-      }
-      cleanup();
-      reject(error || new Error('Unable to fetch your location.'));
-    };
-
-    navigator.geolocation.getCurrentPosition(onSuccess, onError, {
-      enableHighAccuracy: true,
-      timeout: 20000,
-      maximumAge: 0,
-    });
-  });
-
 const DriverDashboard = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -411,15 +331,6 @@ const DriverDashboard = () => {
   const [licenseSaving, setLicenseSaving] = useState(false);
   const [profileTourCompletedAt, setProfileTourCompletedAt] = useState(null);
   const [profileTourSubmitting, setProfileTourSubmitting] = useState(false);
-  const [locationPromptOpen, setLocationPromptOpen] = useState(false);
-  const [locationPromptForm, setLocationPromptForm] = useState({
-    label: '',
-    latitude: '',
-    longitude: '',
-  });
-  const [locationPromptStatus, setLocationPromptStatus] = useState('');
-  const [locationPromptLocating, setLocationPromptLocating] = useState(false);
-  const [locationPromptSaving, setLocationPromptSaving] = useState(false);
 
   const isMountedRef = useRef(false);
   const profileTourAutoCompleteRef = useRef(false);
@@ -721,6 +632,8 @@ const DriverDashboard = () => {
       try {
         await uploadCommissionSlip(commissionId, file);
         toast.success('Payment slip uploaded.');
+        // An uploaded slip lifts the freeze, so update the notice.
+        loadOverview({ silent: true });
         await loadDriverEarnings({
           month: driverEarningsState.selectedMonth,
           forceHistory: true,
@@ -734,7 +647,7 @@ const DriverDashboard = () => {
         }));
       }
     },
-    [driverEarningsState.selectedMonth, loadDriverEarnings]
+    [driverEarningsState.selectedMonth, loadDriverEarnings, loadOverview]
   );
 
   const handleProfileTourCompletion = useCallback(async () => {
@@ -867,145 +780,6 @@ const DriverDashboard = () => {
   }, [navigate]);
 
   const { profile, activity } = overview ?? {};
-
-  useEffect(() => {
-    if (!profile) {
-      return;
-    }
-    setLocationPromptForm((prev) => {
-      const nextLabel = prev.label || profile.driverLocation?.label || profile.address || '';
-      const nextLatitude =
-        prev.latitude ||
-        (typeof profile.driverLocation?.latitude === 'number'
-          ? String(profile.driverLocation.latitude)
-          : '');
-      const nextLongitude =
-        prev.longitude ||
-        (typeof profile.driverLocation?.longitude === 'number'
-          ? String(profile.driverLocation.longitude)
-          : '');
-      if (prev.label === nextLabel && prev.latitude === nextLatitude && prev.longitude === nextLongitude) {
-        return prev;
-      }
-      return {
-        ...prev,
-        label: nextLabel,
-        latitude: nextLatitude,
-        longitude: nextLongitude,
-      };
-    });
-  }, [profile]);
-
-  useEffect(() => {
-    if (!profile || overviewLoading) {
-      return;
-    }
-    if (hasSeenLocationPromptToday(profile)) {
-      return;
-    }
-    setLocationPromptStatus('');
-    setLocationPromptOpen(true);
-  }, [profile, overviewLoading]);
-
-  const handleLocationPromptClose = useCallback(() => {
-    setLocationPromptOpen(false);
-    setLocationPromptLocating(false);
-    setLocationPromptSaving(false);
-    setLocationPromptStatus('');
-    if (profile) {
-      markLocationPromptSeenToday(profile);
-    }
-  }, [profile]);
-
-  const handleLocationFieldChange = useCallback((field, value) => {
-    setLocationPromptForm((prev) => ({ ...prev, [field]: value }));
-  }, []);
-
-  const handleUseDeviceLocation = useCallback(() => {
-    setLocationPromptLocating(true);
-    setLocationPromptStatus('Requesting your current position...');
-    getDeviceLocation()
-      .then(({ latitude, longitude }) => {
-        setLocationPromptLocating(false);
-        setLocationPromptForm((prev) => ({
-          ...prev,
-          latitude: latitude.toFixed(6),
-          longitude: longitude.toFixed(6),
-        }));
-        setLocationPromptStatus('Location captured. Save to update the live map.');
-      })
-      .catch((error) => {
-        setLocationPromptLocating(false);
-        const message =
-          error?.message ||
-          'Unable to fetch your location. Check permissions or enter coordinates manually.';
-        setLocationPromptStatus(message);
-        toast.error(message);
-        console.warn('Geolocation error', error);
-      });
-  }, []);
-
-  const handleSaveLiveLocation = useCallback(async () => {
-    const label = locationPromptForm.label.trim();
-    const hasLatitude = String(locationPromptForm.latitude ?? '').trim() !== '';
-    const hasLongitude = String(locationPromptForm.longitude ?? '').trim() !== '';
-    const latitude = Number(locationPromptForm.latitude);
-    const longitude = Number(locationPromptForm.longitude);
-
-    if (!label) {
-      toast.error('Add a short label for where you are today.');
-      return;
-    }
-    if (!hasLatitude || !Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
-      toast.error('Enter a valid latitude.');
-      return;
-    }
-    if (!hasLongitude || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
-      toast.error('Enter a valid longitude.');
-      return;
-    }
-
-    setLocationPromptSaving(true);
-    setLocationPromptStatus('Saving your live location...');
-    try {
-      const payload = new FormData();
-      payload.append('currentLocationLabel', label);
-      payload.append('currentLatitude', latitude.toString());
-      payload.append('currentLongitude', longitude.toString());
-      await updateProfileRequest(payload);
-      toast.success('Live location updated for today.');
-      markLocationPromptSeenToday(profile);
-      setLocationPromptOpen(false);
-      setLocationPromptStatus('');
-      await loadOverview({ silent: true });
-    } catch (error) {
-      console.warn('Live location update failed', error);
-      toast.error(error?.message || 'Unable to update live location.');
-    } finally {
-      setLocationPromptSaving(false);
-    }
-  }, [locationPromptForm, profile, loadOverview]);
-
-  const handleUnavailableToday = useCallback(async () => {
-    setLocationPromptSaving(true);
-    setLocationPromptStatus('Marking you as unavailable for today...');
-    try {
-      const payload = new FormData();
-      payload.append('clearLocation', 'true');
-      await updateProfileRequest(payload);
-      toast.success("You're marked unavailable today.");
-      markLocationPromptSeenToday(profile);
-      setLocationPromptOpen(false);
-      setLocationPromptStatus('');
-      setLocationPromptForm({ label: '', latitude: '', longitude: '' });
-      await loadOverview({ silent: true });
-    } catch (error) {
-      console.warn('Mark unavailable failed', error);
-      toast.error(error?.message || 'Unable to update your availability.');
-    } finally {
-      setLocationPromptSaving(false);
-    }
-  }, [profile, loadOverview]);
 
   const profileTourSteps = useMemo(
     () => buildProfileTourSteps(profile, vehicles),
@@ -1172,34 +946,11 @@ const DriverDashboard = () => {
         user={{ name: driverName, roleLabel: 'Approved driver', image: profile?.profilePhoto }}
         onLogout={handleLogout}
       />
-      <DailyLocationPrompt
-        open={locationPromptOpen}
-        form={locationPromptForm}
-        status={locationPromptStatus}
-        locating={locationPromptLocating}
-        saving={locationPromptSaving}
-        onClose={handleLocationPromptClose}
-        onFieldChange={handleLocationFieldChange}
-        onUseDeviceLocation={handleUseDeviceLocation}
-        onSave={handleSaveLiveLocation}
-        onUnavailable={handleUnavailableToday}
-      />
+      <DailyLocationDialog profile={profile} onSaved={() => loadOverview({ silent: true })} />
       <div className="mx-auto min-h-screen w-full max-w-[480px] bg-canvas shadow-[0_0_60px_rgba(15,31,45,0.06)] lg:mx-0 lg:max-w-none lg:flex-1 lg:shadow-none">
-        {profile?.commissionFrozenAt ? (
-          // Unpaid-commission freeze (server: commissionFreezeService). Shown on every tab.
-          <div className="m-3 rounded-[14px] border border-rose-200 bg-rose-50 p-4 text-rose-800 lg:mx-6 lg:mt-5">
-            <b className="text-[14px]">Your account is frozen</b>
-            <p className="mt-1 text-[12.5px] leading-relaxed">
-              Commission for {formatFrozenPeriods(profile.commissionFrozenPeriods)} is unpaid. Until it is paid you can&apos;t send quotes or
-              messages, travellers can&apos;t book you, and your profile is hidden. Pay and upload the slip; your account unfreezes once we confirm it.
-            </p>
-            <button type="button" onClick={() => goToTab('earnings')} className="mt-2.5 rounded-[10px] bg-rose-600 px-3.5 py-2 text-[12.5px] font-bold text-white hover:bg-rose-700">
-              Pay commission
-            </button>
-          </div>
-        ) : null}
         {currentTabId === 'overview' ? (
           <DriverOverview
+            profile={profile}
             firstName={firstName}
             driverName={driverName}
             driverImage={profile?.profilePhoto}
@@ -1221,16 +972,6 @@ const DriverDashboard = () => {
       </div>
     </div>
   );
-};
-
-const FROZEN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-// ['2026-11'] -> 'November 2026'
-const formatFrozenPeriods = (periods) => {
-  const names = (periods || []).map((key) => {
-    const [year, month] = String(key).split('-').map(Number);
-    return FROZEN_MONTHS[month - 1] ? `${FROZEN_MONTHS[month - 1]} ${year}` : key;
-  });
-  return names.length ? names.join(', ') : 'a previous month';
 };
 
 // ---- Driver Overview (redesign direction 1b "Bold header") ----
@@ -1255,6 +996,7 @@ const BannerStat = ({ value, label, star = false }) => (
 );
 
 const DriverOverview = ({
+  profile,
   firstName,
   driverName,
   driverImage,
@@ -1300,6 +1042,7 @@ const DriverOverview = ({
       </MobileHeader>
 
       <Sheet>
+        <FrozenNotice profile={profile} onPay={() => onNavigate('earnings')} className="mb-3.5" />
         <div className="flex gap-2.5">
           <OverviewStat value={activity?.totalTrips ?? 0} label="Trips" />
           <OverviewStat value={activity?.upcomingTrips ?? 0} label="Upcoming" />
@@ -1362,6 +1105,8 @@ const DriverOverview = ({
               <BannerStat value={Number(activity?.rating ?? 0).toFixed(1)} label="Rating" star />
             </div>
           </div>
+
+          <FrozenNotice profile={profile} onPay={() => onNavigate('earnings')} className="mt-[22px]" />
 
           <div className="mt-[22px] grid grid-cols-[1.3fr_1fr] gap-5">
             <div className="rounded-[18px] bg-white p-5 shadow-card">
@@ -1503,142 +1248,6 @@ const QuoteRequestCard = ({ brief, tone = 'amber', onRespond }) => {
       >
         Send offer
       </button>
-    </div>
-  );
-};
-
-const DailyLocationPrompt = ({
-  open,
-  form,
-  status,
-  locating,
-  saving,
-  onClose,
-  onFieldChange,
-  onUseDeviceLocation,
-  onSave,
-  onUnavailable,
-}) => {
-  if (!open) {
-    return null;
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4 py-6">
-      <div className="w-full max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl">
-        <div className="flex items-start justify-between gap-3">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">
-              Daily check-in
-            </p>
-            <h2 className="text-lg font-semibold text-slate-900">Set your live location for today</h2>
-            <p className="text-sm text-slate-600">
-              Share where you&apos;re starting from or mark yourself unavailable for the day.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-full border border-slate-200 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-slate-500 transition hover:border-slate-300 hover:text-slate-700"
-          >
-            Close
-          </button>
-        </div>
-
-        <div className="mt-5 space-y-4">
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
-              Location label
-            </label>
-            <input
-              type="text"
-              value={form.label}
-              onChange={(event) => onFieldChange?.('label', event.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
-              placeholder="Eg: Kandy city centre, Ella, Colombo airport"
-            />
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Latitude
-              </label>
-              <input
-                type="number"
-                inputMode="decimal"
-                step="0.000001"
-                value={form.latitude}
-                onChange={(event) => onFieldChange?.('latitude', event.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
-                placeholder="6.927079"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-500">
-                Longitude
-              </label>
-              <input
-                type="number"
-                inputMode="decimal"
-                step="0.000001"
-                value={form.longitude}
-                onChange={(event) => onFieldChange?.('longitude', event.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
-                placeholder="79.861244"
-              />
-            </div>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={onUseDeviceLocation}
-              disabled={locating || saving}
-              className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-semibold text-emerald-700 transition hover:border-emerald-300 hover:text-emerald-800 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {locating ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
-              {locating ? 'Locating...' : 'Use my device location'}
-            </button>
-            <p className="text-xs text-slate-500">
-              {status || 'Coordinates help us place you correctly on the live map.'}
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-xs text-slate-500">
-            Update at first login each day so travellers know if you&apos;re available.
-          </p>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={onUnavailable}
-              disabled={saving}
-              className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              <XCircle className="h-4 w-4" />
-              I&apos;m unavailable today
-            </button>
-            <button
-              type="button"
-              onClick={onSave}
-              disabled={saving}
-              className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-emerald-600/70"
-            >
-              {saving ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Saving...
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 className="h-4 w-4" />
-                  Save live location
-                </>
-              )}
-            </button>
-          </div>
-        </div>
-      </div>
     </div>
   );
 };
@@ -3228,7 +2837,44 @@ const formatCurrency = (value) => {
   })}`;
 };
 
-const DriverEarningsPanel = ({ onMenu, driverName, driverImage, state, onMonthChange, onRefresh, onSlipUpload }) => {
+// Trips starting from 2027 are paid one by one; earlier ones by month.
+const PER_TRIP_FROM = new Date('2026-12-31T18:30:00.000Z'); // 1 January 2027 in Sri Lanka
+
+const EarningsTab = ({ onPaid, ...monthly }) => {
+  const [view, setView] = useState(() => (new Date() >= PER_TRIP_FROM ? 'trips' : 'monthly'));
+  if (view === 'trips') {
+    return (
+      <TripCommissionPanel
+        onMenu={monthly.onMenu}
+        driverName={monthly.driverName}
+        driverImage={monthly.driverImage}
+        onPaid={onPaid}
+        onShowMonthly={(month) => {
+          if (month) monthly.onMonthChange?.(month);
+          setView('monthly');
+        }}
+      />
+    );
+  }
+  return <DriverEarningsPanel {...monthly} onShowTrips={() => setView('trips')} />;
+};
+
+const PerTripBanner = ({ onClick }) => (
+  <button
+    type="button"
+    onClick={onClick}
+    className="flex w-full items-center justify-between gap-3 rounded-[18px] border border-[#cdeede] bg-brand-tint px-5 py-3.5 text-left text-brand-dark transition hover:border-brand"
+  >
+    <span>
+      <b className="block text-[13.5px]">Trips starting from 1 January 2027 are paid per trip</b>
+      <span className="text-[12.5px]">This page shows earlier trips, paid by month.</span>
+    </span>
+    <span className="hidden flex-shrink-0 text-[12.5px] font-bold lg:inline">See per-trip commission</span>
+    <ChevronRight className="h-4 w-4 flex-shrink-0 lg:hidden" />
+  </button>
+);
+
+const DriverEarningsPanel = ({ onMenu, driverName, driverImage, state, onMonthChange, onRefresh, onSlipUpload, onShowTrips }) => {
   const { loading, error, summary, history, selectedMonth, uploading } = state;
   const fileInputRef = useRef(null);
 
@@ -3347,6 +2993,7 @@ const DriverEarningsPanel = ({ onMenu, driverName, driverImage, state, onMonthCh
             <b className="mb-1 block text-ink">No earnings to show yet</b>
             When bookings are completed you&apos;ll see the commission due for that month here.
           </div>
+          <div className="mt-3"><PerTripBanner onClick={onShowTrips} /></div>
         </Sheet>
       </>
     );
@@ -3362,7 +3009,7 @@ const DriverEarningsPanel = ({ onMenu, driverName, driverImage, state, onMonthCh
   const totalToPayLabel = formatCurrency((Number(totals?.commissionDue) || 0) + lateFee + lateInterest);
   const lateChargesNote = hasLateCharges ? (
     <div className="rounded-xl border border-[#ffd2da] bg-[#fff5f6] px-3.5 py-3 text-[12.5px] text-[#9f1239]">
-      <p className="font-extrabold">Paid after the deadline: late charges apply</p>
+      <p className="font-extrabold">Past the deadline: late charges apply</p>
       <dl className="mt-1.5 grid grid-cols-[1fr_auto] gap-x-3 gap-y-0.5">
         <dt>Commission</dt><dd className="text-right font-bold">{commissionDueLabel}</dd>
         {lateFee > 0 ? (<><dt>Late payment fee</dt><dd className="text-right font-bold">{formatCurrency(lateFee)}</dd></>) : null}
@@ -3455,8 +3102,10 @@ const DriverEarningsPanel = ({ onMenu, driverName, driverImage, state, onMonthCh
           </div>
         </div>
 
+        <div className="mt-6"><PerTripBanner onClick={onShowTrips} /></div>
+
         {/* KPI tiles */}
-        <div className="mt-6 grid grid-cols-4 gap-4">
+        <div className="mt-4 grid grid-cols-4 gap-4">
           <div className="rounded-[18px] bg-white p-5 shadow-card">
             <p className="text-[12px] font-bold uppercase tracking-wide text-muted-soft">Booking value</p>
             <p className="mt-2 text-[26px] font-extrabold tracking-tight text-ink">{totalGrossLabel}</p>
@@ -3698,7 +3347,7 @@ const DriverEarningsPanel = ({ onMenu, driverName, driverImage, state, onMonthCh
                 <p className="mt-2 text-[13px] text-muted">Standard commission is {baseRateLabel} of each trip&apos;s booking value. No promotional discount this month.</p>
               )}
               <p className="mt-3 border-t border-hairline pt-3 text-[12px] leading-relaxed text-muted-soft">
-                Commission is due by the 10th of the following month. Unpaid commission after that freezes your account until it is paid.
+                For trips that started before 1 January 2027, commission is due by the 10th of the month after the trip ends. After that, your account is frozen until you pay and upload the slip.
               </p>
             </section>
           </aside>
@@ -3726,6 +3375,7 @@ const DriverEarningsPanel = ({ onMenu, driverName, driverImage, state, onMonthCh
       </MobileHeader>
 
       <Sheet pull="-mt-12">
+        <div className="mb-3"><PerTripBanner onClick={onShowTrips} /></div>
         <div className="mb-3 flex items-center gap-2">
           <select
             value={selectedMonth}
@@ -4114,6 +3764,11 @@ const DriverProfilePanel = ({
     }
   };
 
+  const locationChanged =
+    Boolean(formState.currentLatitude && formState.currentLongitude) &&
+    (formState.currentLatitude !== String(profile?.driverLocation?.latitude ?? '') ||
+      formState.currentLongitude !== String(profile?.driverLocation?.longitude ?? ''));
+
   const handleClearLocation = () => {
     setFormState((prev) => ({
       ...prev,
@@ -4138,13 +3793,13 @@ const DriverProfilePanel = ({
           currentLongitude: longitude.toFixed(6),
         }));
         setClearLocation(false);
-        setLocationStatus('Location captured from your device.');
+        setLocationStatus('');
       })
       .catch((error) => {
         setLocating(false);
         const message =
           error?.message ||
-          'Unable to fetch your location. Check permissions or enter coordinates manually.';
+          'We could not read your location. Try again.';
         setLocationStatus(message);
         toast.error(message);
         console.warn('Geolocation error', error);
@@ -4200,14 +3855,16 @@ const DriverProfilePanel = ({
       } else if (!hasEditedLocation && profile?.driverLocation) {
         payload.append('clearLocation', 'true');
       } else {
-        if (formState.currentLocationLabel.trim()) {
-          payload.append('currentLocationLabel', formState.currentLocationLabel.trim());
+        // Only what changed: re-sending the old place would mark it as updated today,
+        // and a new position without a new label is named by the server.
+        const label = formState.currentLocationLabel.trim();
+        if (label && label !== (profile?.driverLocation?.label || '')) {
+          payload.append('currentLocationLabel', label);
         }
-        if (formState.currentLatitude) {
+        if (locationChanged) {
           payload.append('currentLatitude', formState.currentLatitude);
-        }
-        if (formState.currentLongitude) {
           payload.append('currentLongitude', formState.currentLongitude);
+          payload.append('shareLiveLocation', 'true');
         }
       }
 
@@ -4436,9 +4093,9 @@ const DriverProfilePanel = ({
                 <label className={labelCls} htmlFor="driver-profile-location-label">Location label</label>
                 <input id="driver-profile-location-label" name="currentLocationLabel" value={formState.currentLocationLabel} onChange={handleFieldChange} className={inputCls} placeholder="e.g. Near Kandy city center" />
               </div>
-              {formState.currentLatitude && formState.currentLongitude ? (
+              {locationChanged ? (
                 <p className="mt-1.5 text-[12px] font-semibold text-brand-dark">
-                  Captured {formState.currentLatitude}, {formState.currentLongitude}
+                  Location captured. Save your changes to update the map.
                 </p>
               ) : null}
               {locationStatus ? <p className="mt-1.5 text-[12px] text-muted-soft">{locationStatus}</p> : null}
@@ -5432,8 +5089,9 @@ const renderTabContent = (tabId, context) => {
       );
     case 'earnings':
       return (
-        <DriverEarningsPanel
+        <EarningsTab
           {...header}
+          onPaid={onProfileRefresh}
           state={driverEarningsState}
           onRefresh={onEarningsRefresh}
           onMonthChange={onEarningsMonthChange}

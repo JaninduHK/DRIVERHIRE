@@ -73,6 +73,8 @@ import { VEHICLE_STATUS, VEHICLE_AVAILABILITY_STATUS } from '../models/Vehicle.j
 import { REVIEW_STATUS } from '../models/Review.js';
 import { BOOKING_STATUS } from '../models/Booking.js';
 import { COMMISSION_STATUS } from '../models/DriverCommission.js';
+import { getCommissionCounts, getCommissionLedger, listCommissionPayments } from '../controllers/commissionLedgerController.js';
+import { listAdminTripCommissions, reviewCommissionPayment, updateTripCommission } from '../controllers/tripCommissionController.js';
 import {
   listCommissionDiscounts,
   createCommissionDiscount,
@@ -209,6 +211,31 @@ router.patch(
     body('memberSince').optional({ nullable: true }).isISO8601().withMessage('Member since must be a valid date'),
   ],
   updateDriverDetails
+);
+
+// Commission per trip (trips starting from 2027); '/commissions' is the monthly system.
+router.get('/trip-commissions', listAdminTripCommissions);
+router.get('/commission-ledger', getCommissionLedger);
+router.get('/commission-payments', listCommissionPayments);
+router.get('/commission-counts', getCommissionCounts);
+router.patch(
+  '/trip-commissions/:id',
+  [
+    param('id').isMongoId().withMessage('Invalid trip commission'),
+    body('action').isIn(['mark-paid', 'waive', 'charge', 'reopen']).withMessage('Unknown action'),
+    body('amount').optional({ nullable: true }).isFloat({ min: 0 }).withMessage('Enter a valid amount').toFloat(),
+    body('note').optional({ nullable: true }).isString().trim().isLength({ max: 500 }),
+  ],
+  updateTripCommission
+);
+router.patch(
+  '/commission-payments/:id',
+  [
+    param('id').isMongoId().withMessage('Invalid payment'),
+    body('decision').isIn(['approve', 'reject']).withMessage('Unknown decision'),
+    body('note').optional({ nullable: true }).isString().trim().isLength({ max: 500 }),
+  ],
+  reviewCommissionPayment
 );
 
 router.get(

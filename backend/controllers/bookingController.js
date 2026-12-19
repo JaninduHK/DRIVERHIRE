@@ -1,6 +1,8 @@
 import mongoose from 'mongoose';
+import { isTripCommissionBooking } from '../constants/tripCommission.js';
+import { refreshDriverFreeze } from '../services/commissionFreezeService.js';
 import Booking, { BOOKING_STATUS, DEFAULT_COMMISSION_RATE } from '../models/Booking.js';
-import Review from '../models/Review.js';
+import Review, { REVIEW_STATUS } from '../models/Review.js';
 import ChatMessage from '../models/ChatMessage.js';
 import { closeBriefsForBooking, reopenBriefsForBooking } from '../utils/briefClosure.js';
 import { USER_ROLES } from '../models/User.js';
@@ -63,7 +65,7 @@ const shapeDriver = (driver, booking, req) => {
   };
 };
 
-const shapeReview = (review) => {
+const shapeReview = (review, req) => {
   if (!review) {
     return null;
   }
@@ -72,6 +74,7 @@ const shapeReview = (review) => {
     rating: review.rating,
     title: review.title || '',
     comment: review.comment,
+    images: mapAssetUrls(review.images || [], req),
     status: review.status,
     submittedAt: review.createdAt,
     updatedAt: review.updatedAt,
@@ -101,7 +104,7 @@ const canSubmitReviewForBooking = (booking, review) => {
 };
 
 const shapeBooking = (booking, review, req) => {
-  const shapedReview = shapeReview(review);
+  const shapedReview = shapeReview(review, req);
   const gross = Number.isFinite(booking.totalPrice) ? booking.totalPrice : 0;
   const baseRate = Number.isFinite(booking.commissionBaseRate)
     ? booking.commissionBaseRate
@@ -278,9 +281,13 @@ export const listDriverBookings = async (req, res) => {
     await attachMissingConversations(bookings, Booking);
 
     const bookingIds = bookings.map((booking) => booking._id.toString());
+    // Drivers see a review once it is published, never our moderation notes.
     const reviews = await Review.find({
       booking: { $in: bookingIds },
-    }).lean();
+      status: REVIEW_STATUS.APPROVED,
+    })
+      .select('-adminNote')
+      .lean();
     const reviewMap = new Map(
       reviews.map((review) => [review.booking?.toString(), review])
     );
@@ -568,6 +575,8 @@ export const cancelTravelerBooking = async (req, res) => {
     booking.cancelledBy = 'traveller';
 
     await booking.save();
+    // Cancelled after the trip started: its commission goes on hold for an admin to decide.
+    if (isTripCommissionBooking(booking)) await refreshDriverFreeze(booking.driver);
 
     if (booking.offerMessage) {
       await ChatMessage.findByIdAndUpdate(booking.offerMessage, { 'offer.status': 'declined' });

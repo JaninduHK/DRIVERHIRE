@@ -5,6 +5,7 @@ import { Screen } from '../../../components/Screen';
 import { AppHeader } from '../../../components/AppHeader';
 import { BodySheet } from '../../../components/BodySheet';
 import { Card } from '../../../components/Card';
+import { FrozenNotice } from '../../../components/FrozenNotice';
 import { StatTile } from '../../../components/StatTile';
 import { Avatar } from '../../../components/Avatar';
 import { Button } from '../../../components/Button';
@@ -15,6 +16,8 @@ import { useAuth } from '../../../auth/AuthContext';
 import { useOverview, useEarningsSummary, useBookings, useBriefs } from '../../../hooks/queries';
 import { useLiveLocationSharing } from '../../../hooks/useLiveLocationSharing';
 import { formatMoney } from '../../../lib/format';
+import { useDailyCheckIn } from '../../../hooks/useDailyCheckIn';
+import { LiveLocationSheet } from '../../../components/LiveLocationSheet';
 import { useFontScale } from '../../../lib/fontScale';
 import { colors } from '../../../theme/colors';
 import type { Brief } from '../../../types';
@@ -25,6 +28,8 @@ export default function Overview() {
   const { user } = useAuth();
   const { sharing: available, saving: savingAvailable, setSharing: setAvailable } =
     useLiveLocationSharing();
+
+  const checkIn = useDailyCheckIn();
 
   const overview = useOverview();
   const earnings = useEarningsSummary();
@@ -57,6 +62,8 @@ export default function Overview() {
       </AppHeader>
 
       <BodySheet onRefresh={onRefresh} refreshing={refreshing} bottomInset={24}>
+        <FrozenNotice driver={overview.data?.profile ?? user} />
+
         {/* Availability */}
         <Card className="flex-row items-center gap-3 px-4 py-3.5">
           <View className={`h-2.5 w-2.5 rounded-full ${available ? 'bg-brand' : 'bg-line'}`} />
@@ -66,7 +73,7 @@ export default function Overview() {
             </Text>
             <Text className="font-med text-[12px] text-muted-soft">
               {available
-                ? `Visible on the live map near ${user?.address ?? 'you'}`
+                ? `Visible on the live map near ${user?.driverLocation?.label || user?.address || 'you'}`
                 : 'Turn on to appear on the traveller live map'}
             </Text>
           </View>
@@ -75,7 +82,7 @@ export default function Overview() {
 
         {/* Stats */}
         <View className="mt-3 flex-row gap-2.5">
-          <StatTile value={formatMoney(earnings.data?.totals?.driverEarnings)} label="This month" />
+          <StatTile value={formatMoney(Math.round(earnings.data?.totals?.allTripsEarnings ?? earnings.data?.totals?.driverEarnings ?? 0))} label="This month" />
           <StatTile value={upcoming} label="Upcoming" />
           <StatTile
             value={
@@ -111,6 +118,7 @@ export default function Overview() {
           </View>
         )}
       </BodySheet>
+      <LiveLocationSheet visible={checkIn.open} onClose={checkIn.close} />
     </Screen>
   );
 }

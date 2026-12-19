@@ -18,6 +18,7 @@ import {
 import { AuthProvider } from '../auth/AuthContext';
 import { queryClient } from '../lib/queryClient';
 import { AnimatedSplash } from '../components/AnimatedSplash';
+import { UpdateGate } from '../components/UpdateGate';
 import { FontScaleProvider } from '../lib/fontScale';
 
 SplashScreen.preventAutoHideAsync();
@@ -47,11 +48,13 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <FontScaleProvider>
-              <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
-                <Stack.Screen name="index" />
-                <Stack.Screen name="(auth)" />
-                <Stack.Screen name="(app)" />
-              </Stack>
+              <UpdateGate>
+                <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
+                  <Stack.Screen name="index" />
+                  <Stack.Screen name="(auth)" />
+                  <Stack.Screen name="(app)" />
+                </Stack>
+              </UpdateGate>
             </FontScaleProvider>
           </AuthProvider>
         </QueryClientProvider>

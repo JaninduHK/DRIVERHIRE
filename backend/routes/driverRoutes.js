@@ -23,6 +23,7 @@ import {
   getDriverEarningsSummary,
   uploadCommissionPaymentSlip,
 } from '../controllers/driverEarningsController.js';
+import { listDriverTripCommissions, submitCommissionPayment } from '../controllers/tripCommissionController.js';
 import { VEHICLE_AVAILABILITY_STATUS } from '../models/Vehicle.js';
 import { LICENSE_TYPES } from '../models/User.js';
 
@@ -210,6 +211,11 @@ router.delete(
   deleteVehicleAvailability
 );
 
+// Commission per trip (trips starting from 2027).
+router.get('/commissions', listDriverTripCommissions);
+router.post('/commissions/payments', commissionSlipUpload.single('slip'), submitCommissionPayment);
+
+// Monthly commission (earlier trips).
 router.get('/earnings/summary', getDriverEarningsSummary);
 router.get('/earnings/history', getDriverEarningsHistory);
 router.post(

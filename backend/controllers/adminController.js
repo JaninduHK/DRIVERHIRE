@@ -50,6 +50,10 @@ import {
   parseRegistrationNumber,
 } from '../utils/vehicleRegistration.js';
 import { refreshDriverFreeze } from '../services/commissionFreezeService.js';
+import { MONTHLY_TRIPS_FILTER, isTripCommissionBooking } from '../constants/tripCommission.js';
+import { bookingCommissionRecord, commissionStates, driverCommissionRecord, shapeHistory } from './commissionLedgerController.js';
+import TripCommission, { TRIP_COMMISSION_STATUS } from '../models/TripCommission.js';
+import { normalizeAppVersions, appVersionsProblem } from '../utils/appVersions.js';
 import { parseCredentials } from '../utils/driverCredentials.js';
 import { normalizeDriverBase, normalizeServiceAreas } from '../constants/locations.js';
 
@@ -522,7 +526,8 @@ export const getDriverDetails = async (req, res) => {
         .populate('travelerUser', 'name email'),
       DriverCommission.find({ driver: id })
         .sort({ year: -1, month: -1 })
-        .populate('driver', 'name email contactNumber'),
+        .populate('driver', 'name email contactNumber')
+        .populate('history.by', 'name'),
     ]);
 
     const conversationIds = conversations.map((conversation) => conversation._id);
@@ -753,6 +758,7 @@ export const getDriverDetails = async (req, res) => {
       conversations: shapedConversations,
       reviews: shapedReviews,
       commissions: shapedCommissions,
+      tripCommissions: await driverCommissionRecord(id),
       activity,
     });
   } catch (error) {
@@ -1403,6 +1409,7 @@ const computeDriverPeriodTotals = async (driverId, year, month) => {
     driver: driverId,
     status: BOOKING_STATUS.CONFIRMED,
     endDate: { $gte: periodStart, $lte: completedEnd },
+      ...MONTHLY_TRIPS_FILTER,
   });
 
   let totalGross = 0;
@@ -1451,6 +1458,7 @@ const shapeCommission = (record, req) => ({
   paymentSlipFilename: record.paymentSlipFilename,
   paymentSlipUploadedAt: record.paymentSlipUploadedAt,
   adminNote: record.adminNote,
+  history: shapeHistory(record.history),
   lastRecalculatedAt: record.lastRecalculatedAt,
   createdAt: record.createdAt,
   updatedAt: record.updatedAt,
@@ -1494,6 +1502,7 @@ export const listDriverCommissions = async (req, res) => {
     const bookings = await Booking.find({
       status: BOOKING_STATUS.CONFIRMED,
       endDate: { $gte: periodStart, $lte: completedEnd },
+      ...MONTHLY_TRIPS_FILTER,
     }).populate('driver', 'name email contactNumber');
 
     const byDriver = new Map();
@@ -1512,7 +1521,7 @@ export const listDriverCommissions = async (req, res) => {
     }
 
     const driverIds = Array.from(byDriver.keys());
-    const existingRecords = await DriverCommission.find({ year, month, driver: { $in: driverIds } });
+    const existingRecords = await DriverCommission.find({ year, month, driver: { $in: driverIds } }).populate('history.by', 'name');
     const recordsByDriver = new Map(existingRecords.map((record) => [record.driver.toString(), record]));
 
     const results = [];
@@ -1547,7 +1556,7 @@ export const listDriverCommissions = async (req, res) => {
     // their driver has no matching bookings right now (e.g. a booking was
     // edited or cancelled after the driver already uploaded proof), so admin
     // history doesn't silently disappear.
-    const orphanRecords = await DriverCommission.find({ year, month, driver: { $nin: driverIds } }).populate('driver', 'name email contactNumber');
+    const orphanRecords = await DriverCommission.find({ year, month, driver: { $nin: driverIds } }).populate('history.by', 'name').populate('driver', 'name email contactNumber');
     for (const record of orphanRecords) {
       if (!record.driver) continue;
       // The driver-facing earnings page writes a record whenever it is opened, so a
@@ -1590,6 +1599,7 @@ export const listDriverCommissionBookings = async (req, res) => {
       driver: driverId,
       status: BOOKING_STATUS.CONFIRMED,
       endDate: { $gte: periodStart, $lte: completedEnd },
+      ...MONTHLY_TRIPS_FILTER,
     })
       .populate('vehicle', 'model year')
       .sort({ endDate: 1 });
@@ -1650,12 +1660,21 @@ export const updateDriverCommissionStatus = async (req, res) => {
       commission.lastRecalculatedAt = new Date();
     }
 
+    const wasApproved = commission.status === COMMISSION_STATUS.APPROVED;
     commission.status = status;
+    commission.history.push({
+      at: new Date(),
+      by: req.user.id,
+      action: { approved: 'confirmed', submitted: 'reopened', pending: wasApproved ? 'undone' : 'rejected' }[status],
+      amount: roundMoney((commission.commissionDue || 0) + (commission.lateFee || 0) + (commission.lateInterest || 0)),
+      note: adminNote?.trim() || '',
+    });
     commission.adminNote = adminNote?.trim() || undefined;
     await commission.save();
     // Marking a month paid lifts an unpaid-commission freeze right away (and moving it
     // back to unpaid after the deadline re-freezes), instead of waiting for the hourly sweep.
     await refreshDriverFreeze(driverId);
+    await commission.populate('history.by', 'name');
     commission.driver = driver;
 
     return res.json({ commission: shapeCommission(commission, req) });
@@ -2380,7 +2399,10 @@ export const listBookings = async (req, res) => {
         select: 'offer conversation',
       });
 
-    return res.json({ bookings: bookings.map((booking) => shapeBooking(booking, req)) });
+    const states = await commissionStates(bookings);
+    return res.json({
+      bookings: bookings.map((booking) => ({ ...shapeBooking(booking, req), commissionState: states.get(booking._id.toString()) || null })),
+    });
   } catch (error) {
     console.error('List bookings error:', error);
     return res.status(500).json({ message: 'Unable to load bookings.' });
@@ -2457,12 +2479,14 @@ export const getBookingDetails = async (req, res) => {
         .populate('driver', 'name email')
         .populate('vehicle', 'model year')
         .populate('travelerUser', 'name email'),
-      booking.driver && booking.endDate
+      booking.driver && booking.endDate && !isTripCommissionBooking(booking)
         ? DriverCommission.findOne({
             driver: toId(booking.driver),
             year: booking.endDate.getUTCFullYear(),
             month: booking.endDate.getUTCMonth() + 1,
-          }).populate('driver', 'name email contactNumber')
+          })
+            .populate('driver', 'name email contactNumber')
+            .populate('history.by', 'name')
         : null,
     ]);
 
@@ -2521,6 +2545,7 @@ export const getBookingDetails = async (req, res) => {
     const shapedOffer = booking.offerMessage ? shapeOffer(booking.offerMessage) : null;
     const shapedConversation = conversation ? shapeConversation(conversation, messages, null) : null;
     const shapedCommission = commission ? shapeCommission(commission, req) : null;
+    const tripCommission = await bookingCommissionRecord(booking);
 
     const activity = [
       driverActivityEntry('booking', 'Booking created', booking.createdAt, { status: booking.status }),
@@ -2564,6 +2589,7 @@ export const getBookingDetails = async (req, res) => {
         recordId: commission?._id?.toString?.() || null,
         status: commission?.status || null,
       }),
+      ...(tripCommission?.history || []).map((h) => driverActivityEntry('payment', h.by ? `${h.label} (${h.by})` : h.label, h.at)),
       driverActivityEntry('payment', `Commission record ${commission?.status || 'updated'}`, commission?.updatedAt, {
         recordId: commission?._id?.toString?.() || null,
         status: commission?.status || null,
@@ -2581,6 +2607,7 @@ export const getBookingDetails = async (req, res) => {
       conversation: shapedConversation,
       review: shapedReview,
       commission: shapedCommission,
+      tripCommission,
       activity,
     });
   } catch (error) {
@@ -2628,6 +2655,12 @@ export const updateBooking = async (req, res) => {
 
     if (status) {
       booking.status = status;
+      if (status !== previousStatus) {
+        // When it ended matters: a trip cancelled after it started keeps its commission on hold.
+        const ended = [BOOKING_STATUS.CANCELLED, BOOKING_STATUS.REJECTED].includes(status);
+        booking.cancelledAt = ended ? booking.cancelledAt || new Date() : null;
+        booking.cancelledBy = ended ? booking.cancelledBy || 'admin' : null;
+      }
     }
 
     const nextStart = startDate ? new Date(startDate) : booking.startDate;
@@ -2671,6 +2704,8 @@ export const updateBooking = async (req, res) => {
     if (departureTime !== undefined) booking.departureTime = departureTime?.trim() || '';
 
     await booking.save();
+    // New dates, price or status change what the driver owes.
+    if (isTripCommissionBooking(booking)) await refreshDriverFreeze(booking.driver?._id || booking.driver);
 
     // Admin can cancel or reinstate a booking here too, so keep the traveller's
     // quote requests in step with the dates actually being free or taken.
@@ -2724,6 +2759,14 @@ export const deleteBooking = async (req, res) => {
       return res.status(404).json({ message: 'Booking not found.' });
     }
     await Booking.deleteOne({ _id: id });
+    // The commission record stays with its history. Anything unpaid is no longer owed.
+    const removed = { at: new Date(), by: req.user?.id || null, action: 'booking_deleted' };
+    await TripCommission.updateMany({ booking: id }, { $set: { bookingDeletedAt: removed.at }, $push: { history: removed } });
+    await TripCommission.updateMany(
+      { booking: id, status: { $nin: [TRIP_COMMISSION_STATUS.PAID, TRIP_COMMISSION_STATUS.SUBMITTED] } },
+      { $set: { status: TRIP_COMMISSION_STATUS.VOID } }
+    );
+    await refreshDriverFreeze(booking.driver);
     await Review.deleteMany({ booking: id });
     return res.json({ success: true });
   } catch (error) {
@@ -3417,6 +3460,7 @@ export const getAdminSettings = async (_req, res) => {
         briefAlertEmails: await resolveBriefAlertEmails(),
         briefAlertAudience: await countBriefAlertAudience(),
         quoteFollowUps: await resolveQuoteFollowUps(),
+        appVersions: normalizeAppVersions(await getSetting(SETTING_KEYS.APP_VERSIONS, {})),
       },
     });
   } catch (error) {
@@ -3429,7 +3473,12 @@ export const getAdminSettings = async (_req, res) => {
 // shown to drivers for commission payment.
 export const updateAdminSettings = async (req, res) => {
   try {
-    const { driverAutoApproval, bankDetails, briefDriverTypeSelection, briefAlertEmails, quoteFollowUps } = req.body || {};
+    const { driverAutoApproval, bankDetails, briefDriverTypeSelection, briefAlertEmails, quoteFollowUps, appVersions } = req.body || {};
+    if (appVersions !== undefined) {
+      const problem = appVersionsProblem(appVersions);
+      if (problem) return res.status(400).json({ message: problem });
+      await setSetting(SETTING_KEYS.APP_VERSIONS, normalizeAppVersions(appVersions));
+    }
     if (typeof driverAutoApproval === 'boolean') {
       await setSetting(SETTING_KEYS.DRIVER_AUTO_APPROVAL, driverAutoApproval);
     }
@@ -3468,6 +3517,7 @@ export const updateAdminSettings = async (req, res) => {
           (await getSetting(SETTING_KEYS.BRIEF_DRIVER_TYPE_SELECTION, true)) !== false,
         briefAlertEmails: await resolveBriefAlertEmails(),
         quoteFollowUps: await resolveQuoteFollowUps(),
+        appVersions: normalizeAppVersions(await getSetting(SETTING_KEYS.APP_VERSIONS, {})),
       },
     });
   } catch (error) {

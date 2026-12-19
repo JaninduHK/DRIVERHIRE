@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import { downloadCsv } from '../../lib/csv.js';
 import { formatCurrency, formatDate, formatPercentValue, tagClass } from './adminFormatters.js';
+import { stateLabel } from './commissionFormat.js';
+import { StateTag } from './tripCommissionRows.jsx';
 
 const MONTH_FORMAT = { month: 'long', year: 'numeric' };
 
@@ -33,12 +35,13 @@ const ReportsPanel = ({ bookings }) => {
       const date = new Date(booking.createdAt);
       const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
       if (!buckets.has(key)) {
-        buckets.set(key, { key, label: date.toLocaleDateString(undefined, MONTH_FORMAT), sortKey: date.getFullYear() * 12 + date.getMonth(), bookings: 0, gbv: 0, commission: 0, payouts: 0 });
+        buckets.set(key, { key, label: date.toLocaleDateString(undefined, MONTH_FORMAT), sortKey: date.getFullYear() * 12 + date.getMonth(), bookings: 0, gbv: 0, commission: 0, received: 0, payouts: 0 });
       }
       const bucket = buckets.get(key);
       bucket.bookings += 1;
       bucket.gbv += booking.totalPrice || 0;
       bucket.commission += booking.commissionAmount || 0;
+      if (booking.commissionState === 'paid') bucket.received += booking.commissionAmount || 0;
       bucket.payouts += booking.driverEarnings || 0;
     });
     return Array.from(buckets.values()).sort((a, b) => b.sortKey - a.sortKey);
@@ -55,7 +58,7 @@ const ReportsPanel = ({ bookings }) => {
   const handleExport = () => {
     downloadCsv(
       'monthly-settlement',
-      settlement.map((row) => ({ month: row.label, bookings: row.bookings, gbv: row.gbv.toFixed(2), commission: row.commission.toFixed(2), payouts: row.payouts.toFixed(2) }))
+      settlement.map((row) => ({ month: row.label, bookings: row.bookings, gbv: row.gbv.toFixed(2), commission: row.commission.toFixed(2), commissionReceived: row.received.toFixed(2), payouts: row.payouts.toFixed(2) }))
     );
   };
 
@@ -104,6 +107,7 @@ const ReportsPanel = ({ bookings }) => {
         discountedPrice: payableOf(booking).toFixed(2),
         commissionRate: formatPercentValue(num(booking.commissionRate) * 100, 2),
         commission: num(booking.commissionAmount).toFixed(2),
+        commissionStatus: stateLabel(booking.commissionState),
         driverEarnings: num(booking.driverEarnings).toFixed(2),
       }))
     );
@@ -138,6 +142,7 @@ const ReportsPanel = ({ bookings }) => {
                   <th className="px-5 py-3">Bookings</th>
                   <th className="px-5 py-3">GBV</th>
                   <th className="px-5 py-3">Commission</th>
+                  <th className="px-5 py-3">Received</th>
                   <th className="px-5 py-3">Payouts</th>
                 </tr>
               </thead>
@@ -148,6 +153,7 @@ const ReportsPanel = ({ bookings }) => {
                     <td className="px-5 py-3 font-semibold text-muted">{row.bookings}</td>
                     <td className="px-5 py-3">{formatCurrency(row.gbv)}</td>
                     <td className="px-5 py-3 text-brand-dark">{formatCurrency(row.commission)}</td>
+                    <td className="px-5 py-3">{formatCurrency(row.received)}</td>
                     <td className="px-5 py-3 font-semibold text-muted">{formatCurrency(row.payouts)}</td>
                   </tr>
                 ))}
@@ -235,6 +241,7 @@ const ReportsPanel = ({ bookings }) => {
                       <td className="px-5 py-3 text-right font-extrabold">{formatCurrency(payable)}</td>
                       <td className="px-5 py-3 text-right">
                         <div className="font-bold text-brand-dark">{formatCurrency(num(booking.commissionAmount))}</div>
+                        {booking.commissionState ? <div className="my-1"><StateTag state={booking.commissionState} /></div> : null}
                         {rateLabel ? <div className="text-[11px] font-semibold text-muted-soft">{rateLabel}</div> : null}
                       </td>
                     </tr>

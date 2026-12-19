@@ -78,7 +78,11 @@ export default function EditProfile() {
       fd.append('serviceAreas', serviceAreas.join(','));
       fd.append('description', description.trim());
       fd.append('tripAdvisor', tripAdvisor.trim());
-      fd.append('currentLocationLabel', locationLabel.trim());
+      // Only a changed name: re-sending the old one would mark the place as updated
+      // today, and a new position without a new name is named by the server.
+      if (locationLabel.trim() !== (user?.driverLocation?.label ?? '')) {
+        fd.append('currentLocationLabel', locationLabel.trim());
+      }
       if (experienceYears.trim()) fd.append('experienceYears', String(parseInt(experienceYears, 10) || 0));
       if (coords) {
         fd.append('currentLatitude', String(coords.latitude));
@@ -185,7 +189,7 @@ export default function EditProfile() {
             />
             {coords ? (
               <Text className="mt-1.5 font-heavy text-[12px] text-brand-dark">
-                Captured {coords.latitude.toFixed(4)}, {coords.longitude.toFixed(4)}
+                Location captured. Save your changes to update the map.
               </Text>
             ) : null}
           </Card>

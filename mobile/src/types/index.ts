@@ -36,6 +36,10 @@ export interface User {
   licenseAdminNote?: string | null;
   /** Approved licences can't be resubmitted before this date. */
   licenseExpiresAt?: string | null;
+  /** Set while the account is frozen for unpaid commission. */
+  commissionFrozenAt?: string | null;
+  /** What is unpaid: '2026-12' (a month) or 'trip of 10–12 Jan 2027'. */
+  commissionFrozenPeriods?: string[];
   createdAt?: string;
 }
 
@@ -131,6 +135,8 @@ export interface Booking {
   vehicle?: Vehicle | null;
   vehicleModel?: string;
   vehicleLabel?: string;
+  /** The traveller's published review of this trip. */
+  review?: { id?: string; rating: number; title?: string; comment?: string; images?: string[]; submittedAt?: string } | null;
   createdAt?: string;
 }
 
@@ -233,11 +239,53 @@ export interface EarningsBooking {
   commissionBaseRate?: number;
 }
 
+export interface BankDetails {
+  accountName?: string;
+  accountNumber?: string;
+  bankName?: string;
+  branch?: string;
+  swiftCode?: string;
+  referenceNote?: string;
+}
+
+/** Commission on one trip (trips starting from 2027). */
+export interface TripCommission {
+  id: string;
+  bookingId: string;
+  travellerName: string;
+  datesLabel: string;
+  gross: number;
+  amount: number;
+  lateFee: number;
+  lateInterest: number;
+  totalDue: number;
+  dueAt: string;
+  overdue: boolean;
+  status: 'open' | 'submitted' | 'paid' | 'held';
+  rejectionNote: string;
+}
+
+export interface TripCommissions {
+  unpaid: TripCommission[];
+  inReview: TripCommission[];
+  held: TripCommission[];
+  paid: TripCommission[];
+  totalDue: number;
+  /** Still owed on the monthly system; `month` is the oldest unpaid one (YYYY-MM). */
+  monthlyDue: { total: number; month: string | null };
+  bankDetails?: BankDetails;
+}
+
+type VersionRule = { min: string; latest: string };
+export type AppVersions = { android: VersionRule; ios: VersionRule };
+
 export interface EarningsSummary {
   period?: { value?: string; label?: string; commissionDueDate?: string; slipUploadAllowed?: boolean; slipUploadOpensLabel?: string };
   totals?: {
     totalGross?: number;
     driverEarnings?: number;
+    /** All trips ending in the month, including those with per-trip commission. */
+    allTripsEarnings?: number;
     commissionDue?: number;
     commissionRate?: number;
     effectiveCommissionRate?: number;
@@ -245,14 +293,7 @@ export interface EarningsSummary {
   };
   commission?: { id?: string; status?: string; paymentSlipUrl?: string };
   bookings?: EarningsBooking[];
-  bankDetails?: {
-    accountName?: string;
-    accountNumber?: string;
-    bankName?: string;
-    branch?: string;
-    swiftCode?: string;
-    referenceNote?: string;
-  };
+  bankDetails?: BankDetails;
   discount?: {
     name?: string;
     discountPercent?: number;

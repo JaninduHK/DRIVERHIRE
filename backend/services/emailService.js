@@ -1902,74 +1902,143 @@ const periodLinesText = (periods) => (periods || []).map((p) => `- ${p.label}: $
 const FREEZE_EFFECTS =
   'While frozen you cannot send quotes or messages, travellers cannot book your vehicles, and your profile is hidden from the website.';
 const HOW_TO_PAY =
-  'Pay using the bank details in the <b>My Earnings</b> tab of your driver dashboard and upload the transfer slip there. Your account unfreezes as soon as our team confirms the payment.';
+  'Pay using the bank details in the <b>My Earnings</b> tab of your driver dashboard and upload the transfer slip there. A frozen account is active again as soon as the slip is uploaded, and stays active once our team confirms the payment.';
 const HOW_TO_PAY_TEXT =
-  'Pay using the bank details in the My Earnings tab of your driver dashboard and upload the transfer slip there. Your account unfreezes as soon as our team confirms the payment.';
+  'Pay using the bank details in the My Earnings tab of your driver dashboard and upload the transfer slip there. A frozen account is active again as soon as the slip is uploaded, and stays active once our team confirms the payment.';
 
-/** One-time announcement of the deadline and freeze rule. */
-export const sendCommissionPolicyNoticeEmail = async ({ to, driverName, firstDeadlineLabel, earningsUrl }) => {
+// The commission rules, as [label, line] pairs, shared by the two notices below.
+const COMMISSION_RULES = [
+  ['When you pay', 'We ask for the commission on the <b>first day of each trip</b>. Pay it by the <b>end of the 3rd day after the trip ends</b> (Sri Lanka time).'],
+  ['How you pay', 'Open <b>My Earnings</b>, choose the trip or trips you are paying for, transfer the total and upload the slip. One slip can cover several trips.'],
+  ['Example', 'A trip from 10 to 12 January: we ask on 10 January, and you pay by the end of 15 January.'],
+  ['If it is late', 'Your account is <b>frozen</b> the next day: no quotes, messages or new bookings, and your profile is hidden. Uploading your slip lifts the freeze while we check it.'],
+  ['Late payment fee', '<b>50% of the unpaid commission</b> (minimum US$5), added the day after the deadline.'],
+  ['Interest', '<b>5% of the unpaid commission for every full month</b> it stays unpaid, up to the amount of the commission.'],
+  ['Cancelled trips', 'If a trip is cancelled after it has started, its commission is on hold until our team decides what is owed.'],
+];
+const rulesHtml = (rules) => rules.map(([label, line]) => `• <b>${label}:</b> ${line}`).join('<br>');
+const rulesText = (rules) => rules.map(([label, line]) => `- ${label}: ${line.replace(/<[^>]+>/g, '')}`).join('\n');
+
+/** One-time explanation of the commission rules, sent to each newly approved driver. */
+export const sendCommissionPolicyNoticeEmail = async ({ to, driverName, earningsUrl }) => {
   const brandName = getBrandName();
   const safeName = escapeHtml(driverName || 'there');
-  const safeDeadline = escapeHtml(firstDeadlineLabel);
+  const monthly =
+    'Trips that start before 1 January 2027 are paid by month instead: all trips that ended in a month are due by the 10th of the next month.';
   const html = buildEmailTemplate({
-    title: 'Commission must be paid by the 10th of each month',
-    preheader: `Starting ${safeDeadline}, unpaid commission freezes your account`,
+    title: 'How commission works',
+    preheader: 'Pay within 3 days after each trip ends to keep your account active',
     bodyLines: [
       `Hi ${safeName},`,
-      'From now on, the commission for each month must be paid by the <b>10th of the following month</b>, and confirmed by our team.',
-      `This starts with November's commission, which is due by <b>${safeDeadline}</b>.`,
-      `If a month's commission is still unpaid after the 10th, your account is <b>frozen</b> automatically. ${FREEZE_EFFECTS}`,
-      'It unfreezes as soon as we confirm your payment. Upload your transfer slip early so we have time to check it.',
-      'You will get a reminder on the 1st, a warning on the 7th and a final notice on the 10th. Questions? Reply to this email or contact support@carwithdriver.lk.',
+      'Commission is 8% of the price of each trip booked through the site. This is how you pay it:',
+      rulesHtml(COMMISSION_RULES),
+      monthly,
+      'Questions? Reply to this email or contact support@carwithdriver.lk.',
     ],
     action: { label: 'Open My Earnings', url: earningsUrl },
   });
   const text =
-    `Hi ${driverName || 'there'},\n\n` +
-    `From now on, each month's commission must be paid by the 10th of the following month and confirmed by our team. ` +
-    `This starts with November's commission, due by ${firstDeadlineLabel}.\n\n` +
-    `If a month's commission is still unpaid after the 10th, your account is frozen automatically. ${FREEZE_EFFECTS} ` +
-    `It unfreezes as soon as we confirm your payment.\n\nMy Earnings: ${earningsUrl}\n\n` +
-    `Questions? Contact support@carwithdriver.lk.\n\n${brandName}`;
-  await sendEmail({ to, subject: 'New rule: pay commission by the 10th to keep your account active', html, text });
+    `Hi ${driverName || 'there'},\n\nCommission is 8% of the price of each trip booked through the site. This is how you pay it:\n\n` +
+    `${rulesText(COMMISSION_RULES)}\n\n${monthly}\n\nMy Earnings: ${earningsUrl}\n\nQuestions? Contact support@carwithdriver.lk.\n\n${brandName}`;
+  await sendEmail({ to, subject: 'How commission works: pay within 3 days after each trip', html, text });
 };
 
-/** One-off announcement of an update to the Driver Terms & Conditions (late charges). */
+/** One-off announcement of an update to the Driver Terms & Conditions (commission per trip). */
 export const sendDriverTermsUpdateEmail = async ({ to, driverName, termsUrl }) => {
   const brandName = getBrandName();
   const safeName = escapeHtml(driverName || 'there');
-  const points = [
-    ['Deadline', 'Commission for each month must be paid by the <b>end of the 10th of the following month</b> (Sri Lanka time), with the transfer slip uploaded in My Earnings.'],
-    ['Freeze', 'If it is not paid and confirmed by then, your account is <b>frozen</b> until payment is confirmed: no quotes, messages or new bookings, and your profile is hidden.'],
-    ['Late payment fee', '<b>50% of the unpaid commission</b> (minimum US$20), added the day after the deadline.'],
-    ['Interest', '<b>5% of the unpaid commission for every full month</b> it stays unpaid, up to the amount of the commission.'],
-    ['Recovery', 'Unpaid amounts are a debt owed to Car With Driver (PVT) Ltd and may be recovered through a letter of demand, mediation or court proceedings, including reasonable recovery costs.'],
-  ];
+  const intro = 'From 1 January 2027 you pay commission for each trip, instead of one monthly payment. The rate stays at 8%.';
+  const transition =
+    'This applies to trips that start on or after 1 January 2027. Trips that start earlier stay on the monthly system, due by the 10th of the month after the trip ends. The late payment fee and interest apply to them too.';
+  const recovery =
+    'Unpaid amounts are a debt owed to Car With Driver (PVT) Ltd and may be recovered through a letter of demand, mediation or court proceedings, including reasonable recovery costs.';
+  const accept = 'By continuing to use carwithdriver.lk after 1 January 2027 you accept the updated Driver Terms (section 6, Commission).';
   const html = buildEmailTemplate({
-    title: 'Updated Driver Terms: commission deadline, late fees and interest',
-    preheader: 'Pay commission by the 10th. Late payment now adds a 50% fee and 5% monthly interest.',
+    title: 'Commission is changing on 1 January 2027',
+    preheader: 'Pay for each trip within 3 days after it ends, instead of once a month',
     bodyLines: [
       `Hi ${safeName},`,
-      'We have updated the Car with Driver LK <b>Driver Terms &amp; Conditions</b>. The changes took effect on <b>11 December 2026</b> and are in section 6 (Commission):',
-      points.map(([label, line]) => `• <b>${label}:</b> ${line}`).join('<br>'),
-      'Late payment fees and interest apply from <b>December 2026 commission onwards</b> (due by 10 January 2027). Nothing changes if you pay on time.',
-      'By continuing to use carwithdriver.lk you accept the updated terms. You can read them in full after logging in.',
+      `<b>${intro}</b>`,
+      rulesHtml(COMMISSION_RULES),
+      transition,
+      recovery,
+      accept,
       'Questions? Reply to this email or contact support@carwithdriver.lk.',
     ],
     action: { label: 'Read the Driver Terms', url: termsUrl },
   });
   const text =
-    `Hi ${driverName || 'there'},\n\n` +
-    'We have updated the Car with Driver LK Driver Terms & Conditions. The changes took effect on 11 December 2026 and are in section 6 (Commission):\n\n' +
-    '- Deadline: commission for each month must be paid by the end of the 10th of the following month (Sri Lanka time), with the transfer slip uploaded in My Earnings.\n' +
-    '- Freeze: if it is not paid and confirmed by then, your account is frozen until payment is confirmed: no quotes, messages or new bookings, and your profile is hidden.\n' +
-    '- Late payment fee: 50% of the unpaid commission (minimum US$20), added the day after the deadline.\n' +
-    '- Interest: 5% of the unpaid commission for every full month it stays unpaid, up to the amount of the commission.\n' +
-    '- Recovery: unpaid amounts are a debt owed to Car With Driver (PVT) Ltd and may be recovered through a letter of demand, mediation or court proceedings, including reasonable recovery costs.\n\n' +
-    'Late payment fees and interest apply from December 2026 commission onwards (due by 10 January 2027). Nothing changes if you pay on time.\n\n' +
-    `By continuing to use carwithdriver.lk you accept the updated terms. Read them in full (login required): ${termsUrl}\n\n` +
-    `Questions? Contact support@carwithdriver.lk.\n\n${brandName}`;
-  await sendEmail({ to, subject: 'Updated Driver Terms: commission deadline, late fees and interest', html, text });
+    `Hi ${driverName || 'there'},\n\n${intro}\n\n${rulesText(COMMISSION_RULES)}\n\n${transition}\n\n${recovery}\n\n${accept}\n` +
+    `Read them in full (login required): ${termsUrl}\n\nQuestions? Contact support@carwithdriver.lk.\n\n${brandName}`;
+  await sendEmail({ to, subject: 'Commission is changing on 1 January 2027: pay per trip', html, text });
+};
+
+/** Commission for one trip. stage: 'request' (first day), 'end' (last day) or 'final' (due today). */
+export const sendTripCommissionEmail = async ({
+  to,
+  driverName,
+  travellerName,
+  stage,
+  datesLabel,
+  grossLabel,
+  amountLabel,
+  dueLabel,
+  earningsUrl,
+}) => {
+  const brandName = getBrandName();
+  const trip = `your trip${travellerName ? ` with ${travellerName}` : ''} (${datesLabel})`;
+  const copy = {
+    request: {
+      subject: `Commission for your trip of ${datesLabel}: ${amountLabel}, due by ${dueLabel}`,
+      title: `Commission due: ${amountLabel}`,
+      line: `The commission for ${trip} is ${amountLabel}. The trip price is ${grossLabel}. Please pay by the end of ${dueLabel}.`,
+    },
+    end: {
+      subject: `Reminder: ${amountLabel} commission due by ${dueLabel}`,
+      title: `Reminder: ${amountLabel} commission due by ${dueLabel}`,
+      line: `Today is the last day of ${trip}. The commission of ${amountLabel} is due by the end of ${dueLabel}.`,
+    },
+    final: {
+      subject: `Last day: pay ${amountLabel} commission or your account is frozen tomorrow`,
+      title: 'Last day to pay your commission',
+      line: `The commission of ${amountLabel} for ${trip} is due by the end of today. If it is unpaid, your account is frozen tomorrow and a late payment fee of 50% (minimum US$5) is added.`,
+    },
+  }[stage];
+  const html = buildEmailTemplate({
+    title: escapeHtml(copy.title),
+    preheader: escapeHtml(`Due by ${dueLabel}`),
+    bodyLines: [
+      `Hi ${escapeHtml(driverName || 'there')},`,
+      escapeHtml(copy.line),
+      'Pay using the bank details in the <b>My Earnings</b> tab of your driver dashboard and upload the transfer slip there. One slip can cover several trips.',
+      'If something looks wrong, contact support@carwithdriver.lk.',
+    ],
+    action: { label: 'Pay commission', url: earningsUrl },
+  });
+  const text =
+    `Hi ${driverName || 'there'},\n\n${copy.line}\n\nPay using the bank details in My Earnings and upload the transfer slip there. One slip can cover several trips.\n${earningsUrl}\n\n` +
+    `If something looks wrong, contact support@carwithdriver.lk.\n\n${brandName}`;
+  await sendEmail({ to, subject: copy.subject, html, text, tags: [`driver-commission-${stage}`] });
+};
+
+/** An admin sent a payment slip back. */
+export const sendCommissionSlipRejectedEmail = async ({ to, driverName, amountLabel, note, earningsUrl }) => {
+  const brandName = getBrandName();
+  const html = buildEmailTemplate({
+    title: 'Your payment slip was not accepted',
+    preheader: 'Please upload a new slip',
+    bodyLines: [
+      `Hi ${escapeHtml(driverName || 'there')},`,
+      `We could not accept the slip you uploaded for <b>${escapeHtml(amountLabel)}</b> commission.`,
+      `<b>Reason:</b> ${escapeHtml(note)}`,
+      'Please upload a new slip in <b>My Earnings</b>. The original payment deadline still applies, so your account is frozen if it has already passed.',
+    ],
+    action: { label: 'Upload a new slip', url: earningsUrl },
+  });
+  const text =
+    `Hi ${driverName || 'there'},\n\nWe could not accept the slip you uploaded for ${amountLabel} commission.\nReason: ${note}\n\n` +
+    `Please upload a new slip in My Earnings. The original payment deadline still applies, so your account is frozen if it has already passed.\n${earningsUrl}\n\n${brandName}`;
+  await sendEmail({ to, subject: 'Your payment slip was not accepted', html, text });
 };
 
 /** Before the deadline: `final` = it's the last day. */
@@ -1987,7 +2056,7 @@ export const sendCommissionFreezeWarningEmail = async ({ to, driverName, periodL
     bodyLines: [
       `Hi ${safeName},`,
       final
-        ? `Today is the last day to pay your <b>${safePeriod}</b> commission of <b>${safeAmount}</b>. If it is not paid and confirmed by the end of today, your account will be <b>frozen</b> tomorrow.`
+        ? `Today is the last day to pay your <b>${safePeriod}</b> commission of <b>${safeAmount}</b>. If your slip is not uploaded by the end of today, your account will be <b>frozen</b> tomorrow.`
         : `Your <b>${safePeriod}</b> commission of <b>${safeAmount}</b> is due by <b>${safeDeadline}</b>${escapeHtml(left)}. If it is not paid by then, your account will be <b>frozen</b>.`,
       FREEZE_EFFECTS,
       HOW_TO_PAY,
@@ -1997,7 +2066,7 @@ export const sendCommissionFreezeWarningEmail = async ({ to, driverName, periodL
   const text =
     `Hi ${driverName || 'there'},\n\n` +
     (final
-      ? `Today is the last day to pay your ${periodLabel} commission of ${amountLabel}. If it is not paid and confirmed by the end of today, your account will be frozen tomorrow.`
+      ? `Today is the last day to pay your ${periodLabel} commission of ${amountLabel}. If your slip is not uploaded by the end of today, your account will be frozen tomorrow.`
       : `Your ${periodLabel} commission of ${amountLabel} is due by ${deadlineLabel}${left}. If it is not paid by then, your account will be frozen.`) +
     `\n\n${FREEZE_EFFECTS}\n\n${HOW_TO_PAY_TEXT}\n${earningsUrl}\n\n${brandName}`;
   await sendEmail({
@@ -2019,7 +2088,7 @@ export const sendCommissionFrozenEmail = async ({ to, driverName, periods, remin
       `Hi ${safeName},`,
       reminder
         ? 'Your account is still frozen because this commission is unpaid:'
-        : 'Your account has been frozen because this commission was not paid by the 10th:',
+        : 'Your account has been frozen because this commission was not paid by its deadline:',
       periodLinesHtml(periods),
       FREEZE_EFFECTS,
       HOW_TO_PAY,
@@ -2029,28 +2098,31 @@ export const sendCommissionFrozenEmail = async ({ to, driverName, periods, remin
   });
   const text =
     `Hi ${driverName || 'there'},\n\n` +
-    (reminder ? 'Your account is still frozen because this commission is unpaid:\n' : 'Your account has been frozen because this commission was not paid by the 10th:\n') +
+    (reminder ? 'Your account is still frozen because this commission is unpaid:\n' : 'Your account has been frozen because this commission was not paid by its deadline:\n') +
     `${periodLinesText(periods)}\n\n${FREEZE_EFFECTS}\n\n${HOW_TO_PAY_TEXT}\n${earningsUrl}\n\n` +
     `Confirmed bookings you already have are not affected.\n\n${brandName}`;
   await sendEmail({ to, subject: reminder ? 'Reminder: your account is still frozen (unpaid commission)' : 'Your account has been frozen (unpaid commission)', html, text });
 };
 
-/** Every overdue month is paid and the freeze is lifted. */
-export const sendCommissionUnfrozenEmail = async ({ to, driverName, dashboardUrl }) => {
+/** The freeze is lifted. `inReview`: a slip is uploaded but not checked yet. */
+export const sendCommissionUnfrozenEmail = async ({ to, driverName, inReview = false, dashboardUrl }) => {
   const brandName = getBrandName();
   const safeName = escapeHtml(driverName || 'there');
+  const lead = inReview
+    ? 'Thank you, we received your payment slip and your account is <b>active again</b> while we check it. If the slip is not accepted, the account is frozen again.'
+    : 'Your commission is settled and your account is <b>active again</b>. Thank you.';
   const html = buildEmailTemplate({
     title: 'Your account is active again',
-    preheader: 'Thanks, your commission payment is confirmed',
+    preheader: inReview ? 'We received your payment slip' : 'Your commission is settled',
     bodyLines: [
       `Hi ${safeName},`,
-      'Thank you, your commission payment has been confirmed and your account is <b>active again</b>.',
+      lead,
       'You can send quotes and messages, travellers can book your vehicles, and your profile is back on the website.',
     ],
     action: { label: 'Open dashboard', url: dashboardUrl },
   });
   const text =
-    `Hi ${driverName || 'there'},\n\nThank you, your commission payment has been confirmed and your account is active again. ` +
+    `Hi ${driverName || 'there'},\n\n${lead.replace(/<[^>]+>/g, '')} ` +
     `You can send quotes and messages, and travellers can book your vehicles.\n\n${dashboardUrl}\n\n${brandName}`;
   await sendEmail({ to, subject: 'Your account is active again', html, text });
 };

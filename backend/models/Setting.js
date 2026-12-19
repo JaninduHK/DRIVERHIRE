@@ -12,6 +12,8 @@ export const SETTING_KEYS = {
   // Master switch for traveller follow-up emails about unbooked quote requests
   // (services/quoteFollowUpService.js). On unless explicitly set to false.
   QUOTE_FOLLOW_UPS: 'quoteFollowUps',
+  // Driver app versions per platform: { android: { min, latest }, ios: { min, latest } }.
+  APP_VERSIONS: 'appVersions',
 };
 
 // Every new brief emails every approved driver, which is by far the largest

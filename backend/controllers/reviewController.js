@@ -6,6 +6,7 @@ import User, { DRIVER_STATUS, USER_ROLES } from '../models/User.js';
 import { mapAssetUrls, buildAssetUrl } from '../utils/assetUtils.js';
 import { uploadImage, generateUniqueFilename, deleteMultipleAssets } from '../services/cloudinaryService.js';
 import { hashReviewToken } from '../services/reviewRequestService.js';
+import { notifyUser } from '../services/expoPushService.js';
 
 const isValidObjectId = (value) => mongoose.Types.ObjectId.isValid(value);
 
@@ -138,6 +139,38 @@ const shapeAdminReview = (review, req) => ({
       : review.booking,
 });
 
+// Push to the driver when a traveller leaves a review. The rating and text stay out of
+// it: the review is not checked yet, and drivers only ever see approved ones.
+const notifyReviewLeft = (review) => {
+  if (!review.driver) return;
+  notifyUser(review.driver.toString(), {
+    title: 'You have a new review',
+    body: `${review.travelerName} reviewed your trip. You can read it once our team has checked it.`,
+    data: { type: 'booking', bookingId: review.booking.toString() },
+  });
+};
+
+// Push once when a traveller's review is published; tapping it opens the review.
+// Call before saving. Returns the function that sends it, to run after the save.
+const prepareReviewPublishedPush = (review) => {
+  const isNew =
+    review.status === REVIEW_STATUS.APPROVED &&
+    review.isModified('status') &&
+    review.booking &&
+    review.driver &&
+    !review.createdByAdmin &&
+    !review.driverNotifiedAt;
+  if (!isNew) return () => {};
+  review.driverNotifiedAt = new Date();
+  return () =>
+    notifyUser((review.driver._id || review.driver).toString(), {
+      title: `${review.rating}-star review from ${review.travelerName || 'your traveller'}`,
+      body: review.comment.length > 140 ? `${review.comment.slice(0, 139).trimEnd()}…` : review.comment,
+      // "booking" so older app versions open My Bookings; newer ones open the review.
+      data: { type: 'booking', bookingId: (review.booking._id || review.booking).toString(), review: true },
+    });
+};
+
 export const createBookingReview = async (req, res) => {
   const { id } = req.params;
   const { rating, title, comment } = req.body || {};
@@ -233,6 +266,8 @@ export const createBookingReview = async (req, res) => {
       visitedEndDate: booking.endDate,
       status: REVIEW_STATUS.PENDING,
     });
+
+    notifyReviewLeft(review);
 
     return res.status(201).json({
       message: 'Thank you! Your review has been submitted for moderation.',
@@ -929,7 +964,9 @@ export const updateAdminReview = async (req, res) => {
       );
     }
 
+    const sendPublishedPush = prepareReviewPublishedPush(review);
     await review.save();
+    sendPublishedPush();
     await review.populate(ADMIN_REVIEW_POPULATE);
 
     return res.json({
@@ -1097,7 +1134,9 @@ export const updateReviewStatus = async (req, res) => {
       review.featuredOrder = null;
     }
 
+    const sendPublishedPush = prepareReviewPublishedPush(review);
     await review.save();
+    sendPublishedPush();
     await review.populate(ADMIN_REVIEW_POPULATE);
 
     return res.json({
@@ -1426,6 +1465,7 @@ export const createReviewFromToken = async (req, res) => {
     // link", which reads like their review failed.
     booking.reviewSubmittedAt = new Date();
     await booking.save();
+    notifyReviewLeft(review);
 
     return res.status(201).json({
       message: 'Thank you! Your review has been submitted and will appear once approved.',

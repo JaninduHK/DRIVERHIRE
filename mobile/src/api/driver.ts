@@ -1,5 +1,5 @@
 import { apiRequest } from './client';
-import type { DriverOverview, Vehicle, EarningsSummary, EarningsHistoryEntry, LicenseType, LicenseStatus } from '../types';
+import type { DriverOverview, Vehicle, EarningsSummary, EarningsHistoryEntry, TripCommissions, AppVersions, LicenseType, LicenseStatus } from '../types';
 
 export const getOverview = () => apiRequest<DriverOverview>('/driver/overview');
 
@@ -80,6 +80,14 @@ export const getEarningsHistory = () =>
 
 export const uploadCommissionSlip = (commissionId: string, form: FormData) =>
   apiRequest(`/driver/earnings/${commissionId}/payment-slip`, { method: 'POST', body: form });
+
+// Commission per trip (trips starting from 2027).
+export const getTripCommissions = () => apiRequest<TripCommissions>('/driver/commissions');
+
+export const payTripCommissions = (form: FormData) =>
+  apiRequest<{ message?: string }>('/driver/commissions/payments', { method: 'POST', body: form });
+
+export const getAppVersions = () => apiRequest<AppVersions>('/settings/app-version', { auth: false });
 
 // Push token registration (backend endpoints added in the backend phase).
 export const registerPushToken = (token: string) =>

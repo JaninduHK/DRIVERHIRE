@@ -2,7 +2,7 @@
   "expo": {
     "name": "Car With Driver",
     "slug": "carwithdriver",
-    "version": "1.0.8",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "mobile",

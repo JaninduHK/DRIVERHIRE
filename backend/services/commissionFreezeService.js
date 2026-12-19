@@ -1,7 +1,11 @@
 // Unpaid-commission freeze.
 //
-// Each month's commission must be marked paid (DriverCommission.status = approved)
-// by the end of the 10th of the following month, Sri Lanka time. After that the
+// Covers both commission systems. Trips starting before 1 January 2027 are billed by
+// month (here); later trips one by one (services/tripCommissionService.js).
+//
+// Each month's commission must be paid, with the slip uploaded, by the end of the
+// 10th of the following month, Sri Lanka time. A slip waiting for review pauses the
+// freeze and late charges; a rejected one brings them back. After the deadline the
 // driver is frozen: no messages, quotes or new bookings, and hidden from public
 // listings (see utils/messagingSuspension.js and the listing queries). The freeze
 // lifts as soon as every overdue month is paid or an admin grants extra time.
@@ -20,7 +24,16 @@ import {
   sendDriverTermsUpdateEmail,
 } from './emailService.js';
 import buildAppUrl from '../utils/url.js';
-import { DRIVER_TERMS_VERSION, SEND_TERMS_UPDATE_EMAIL, LATE_CHARGES_EFFECTIVE_FROM, LATE_FEE_RATE, LATE_FEE_MIN_USD, LATE_INTEREST_MONTHLY_RATE } from '../constants/driverTerms.js';
+import { DRIVER_TERMS_VERSION, SEND_TERMS_UPDATE_EMAIL } from '../constants/driverTerms.js';
+import { MONTHLY_TRIPS_FILTER } from '../constants/tripCommission.js';
+import { lateCharges } from '../utils/lateCharges.js';
+import {
+  syncTripCommissions,
+  applyTripLateCharges,
+  overdueTripsByDriver,
+  sendTripCommissionMessages,
+} from './tripCommissionService.js';
+import TripCommission, { TRIP_COMMISSION_STATUS } from '../models/TripCommission.js';
 
 // First month whose commission is enforced: November 2026, so the first freeze can
 // happen on 11 December 2026. Earlier months are never frozen automatically.
@@ -106,7 +119,7 @@ const syncCommissionRecords = async (now, onlyDriverId = null, from = ENFORCE_FR
   for (const { year, month } of endedEnforcedPeriods(now, from)) {
     const start = new Date(Date.UTC(year, month - 1, 1));
     const end = new Date(Date.UTC(year, month, 0, 23, 59, 59, 999));
-    const filter = { status: BOOKING_STATUS.CONFIRMED, endDate: { $gte: start, $lte: end } };
+    const filter = { status: BOOKING_STATUS.CONFIRMED, endDate: { $gte: start, $lte: end }, ...MONTHLY_TRIPS_FILTER };
     if (onlyDriverId) filter.driver = onlyDriverId;
     const bookings = await Booking.find(filter).select('driver totalPrice payableTotal commissionRate commissionAmount');
 
@@ -141,32 +154,26 @@ const syncCommissionRecords = async (now, onlyDriverId = null, from = ENFORCE_FR
 
 const earningsUrl = () => buildAppUrl('/portal/driver#earnings');
 
-const MONTH_MS = 30 * 24 * 60 * 60 * 1000;
-
 /**
  * Late fee and interest for one unpaid month (Driver Terms 6.8-6.10). Charged only
  * on months whose deadline falls after the updated terms took effect, so nobody is
  * charged under rules that did not exist when the payment was due.
  */
 export const lateChargesFor = ({ due, year, month, now = new Date() }) => {
-  const deadline = deadlineFor(year, month);
-  if (!(due > 0) || now < deadline || deadline <= LATE_CHARGES_EFFECTIVE_FROM) {
-    return { lateFee: 0, lateInterest: 0 };
-  }
-  const lateFee = roundMoney(Math.max(due * LATE_FEE_RATE, LATE_FEE_MIN_USD));
-  const fullMonthsLate = Math.floor((now - deadline) / MONTH_MS);
-  const lateInterest = roundMoney(Math.min(due, due * LATE_INTEREST_MONTHLY_RATE * fullMonthsLate));
-  return { lateFee, lateInterest };
+  return lateCharges({ due, deadline: deadlineFor(year, month), at: now });
 };
 
 /** Keeps lateFee / lateInterest current on every unpaid month. */
-const applyLateCharges = async (now) => {
+const applyLateCharges = async (now, driverId = null) => {
   const records = await DriverCommission.find({
     status: { $ne: COMMISSION_STATUS.APPROVED },
     commissionDue: { $gt: 0 },
-  }).select('driver year month commissionDue lateFee lateInterest');
+    ...(driverId ? { driver: driverId } : {}),
+  }).select('driver year month status paymentSlipUploadedAt commissionDue lateFee lateInterest');
   for (const record of records) {
-    const charges = lateChargesFor({ due: record.commissionDue, year: record.year, month: record.month, now });
+    // While a slip waits for review, charges stay as they were when it was uploaded.
+    const at = record.status === COMMISSION_STATUS.SUBMITTED && record.paymentSlipUploadedAt ? record.paymentSlipUploadedAt : now;
+    const charges = lateChargesFor({ due: record.commissionDue, year: record.year, month: record.month, now: at });
     if (charges.lateFee === (record.lateFee || 0) && charges.lateInterest === (record.lateInterest || 0)) continue;
     record.lateFee = charges.lateFee;
     record.lateInterest = charges.lateInterest;
@@ -186,7 +193,8 @@ const overdueByDriver = async (now, driverIds = null, from = ENFORCE_FROM) => {
   if (!ended.length) return result;
   const filter = {
     $or: ended.map(({ year, month }) => ({ year, month })),
-    status: { $ne: COMMISSION_STATUS.APPROVED },
+    // A slip waiting for review pauses the freeze.
+    status: { $nin: [COMMISSION_STATUS.APPROVED, COMMISSION_STATUS.SUBMITTED] },
     commissionDue: { $gt: 0 },
   };
   if (driverIds) filter.driver = { $in: driverIds };
@@ -202,7 +210,18 @@ const overdueByDriver = async (now, driverIds = null, from = ENFORCE_FROM) => {
   return result;
 };
 
-const periodsForEmail = (overdue) => overdue.map((p) => ({ label: periodLabel(p.year, p.month), amountLabel: moneyLabel(p.due) }));
+// Months and trips side by side: { key, label, due }. Keys are stored on the driver and
+// shown to them; a month is 'YYYY-MM', a trip reads "trip of 10–12 Jan 2027".
+const monthItems = (months = []) =>
+  months.map((p) => ({ key: periodKey(p.year, p.month), label: periodLabel(p.year, p.month), due: p.due }));
+const itemsForEmail = (overdue) => overdue.map((item) => ({ label: item.label, amountLabel: moneyLabel(item.due) }));
+
+/** True while any of the driver's slips is waiting for review. */
+const hasSlipInReview = async (driverId) =>
+  Boolean(
+    (await TripCommission.exists({ driver: driverId, status: TRIP_COMMISSION_STATUS.SUBMITTED })) ||
+      (await DriverCommission.exists({ driver: driverId, status: COMMISSION_STATUS.SUBMITTED }))
+  );
 
 /**
  * Freezes or unfreezes one driver to match their overdue months, and sends the
@@ -211,7 +230,7 @@ const periodsForEmail = (overdue) => overdue.map((p) => ({ label: periodLabel(p.
 const applyFreezeState = async (driver, overdue, now) => {
   const graceActive = driver.commissionGraceUntil && new Date(driver.commissionGraceUntil) > now;
   const shouldFreeze = overdue.length > 0 && !graceActive;
-  const keys = overdue.map((p) => periodKey(p.year, p.month));
+  const keys = overdue.map((item) => item.key);
 
   if (shouldFreeze && !driver.commissionFrozenAt) {
     driver.commissionFrozenAt = now;
@@ -219,7 +238,7 @@ const applyFreezeState = async (driver, overdue, now) => {
     driver.commissionFreezeReminderAt = now;
     await driver.save({ validateBeforeSave: false });
     if (driver.email) {
-      await sendCommissionFrozenEmail({ to: driver.email, driverName: driver.name, periods: periodsForEmail(overdue), earningsUrl: earningsUrl() })
+      await sendCommissionFrozenEmail({ to: driver.email, driverName: driver.name, periods: itemsForEmail(overdue), earningsUrl: earningsUrl() })
         .catch((error) => console.error('Commission frozen email failed for', driver.id, error.message));
     }
     return 'frozen';
@@ -232,7 +251,7 @@ const applyFreezeState = async (driver, overdue, now) => {
     if (reminderDue) driver.commissionFreezeReminderAt = now;
     if (changed || reminderDue) await driver.save({ validateBeforeSave: false });
     if (reminderDue && driver.email) {
-      await sendCommissionFrozenEmail({ to: driver.email, driverName: driver.name, periods: periodsForEmail(overdue), reminder: true, earningsUrl: earningsUrl() })
+      await sendCommissionFrozenEmail({ to: driver.email, driverName: driver.name, periods: itemsForEmail(overdue), reminder: true, earningsUrl: earningsUrl() })
         .catch((error) => console.error('Commission frozen reminder failed for', driver.id, error.message));
     }
     return null;
@@ -244,7 +263,8 @@ const applyFreezeState = async (driver, overdue, now) => {
     driver.commissionFreezeReminderAt = null;
     await driver.save({ validateBeforeSave: false });
     if (driver.email) {
-      await sendCommissionUnfrozenEmail({ to: driver.email, driverName: driver.name, dashboardUrl: buildAppUrl('/portal/driver') })
+      const inReview = await hasSlipInReview(driver._id);
+      await sendCommissionUnfrozenEmail({ to: driver.email, driverName: driver.name, inReview, dashboardUrl: buildAppUrl('/portal/driver') })
         .catch((error) => console.error('Commission unfrozen email failed for', driver.id, error.message));
     }
     return 'unfrozen';
@@ -264,8 +284,13 @@ export const refreshDriverFreeze = async (driverId, { now = new Date() } = {}) =
     if (!driver) return null;
     const from = enforceStartFor(driver);
     await syncCommissionRecords(now, driver._id, from);
-    const overdue = (await overdueByDriver(now, [driver._id], from)).get(driver._id.toString()) || [];
-    return await applyFreezeState(driver, overdue, now);
+    await applyLateCharges(now, driver._id);
+    await syncTripCommissions({ now, driverId: driver._id });
+    await applyTripLateCharges({ now, driverId: driver._id });
+    const id = driver._id.toString();
+    const months = (await overdueByDriver(now, [driver._id], from)).get(id);
+    const trips = (await overdueTripsByDriver(now, [driver._id])).get(id) || [];
+    return await applyFreezeState(driver, [...monthItems(months), ...trips], now);
   } catch (error) {
     console.error('Commission freeze refresh failed for driver', driverId, error);
     return null;
@@ -384,7 +409,6 @@ const sendPolicyNotices = async (now, results) => {
       await sendCommissionPolicyNoticeEmail({
         to: driver.email,
         driverName: driver.name,
-        firstDeadlineLabel: deadlineLabel(ENFORCE_FROM.year, ENFORCE_FROM.month),
         earningsUrl: earningsUrl(),
       });
       driver.commissionPolicyNoticeSentAt = now;
@@ -397,15 +421,18 @@ const sendPolicyNotices = async (now, results) => {
 };
 
 export const runCommissionFreezeSweep = async ({ now = new Date() } = {}) => {
-  const results = { frozen: 0, unfrozen: 0, warnings: 0, notices: 0, termsNotices: 0 };
+  const results = { frozen: 0, unfrozen: 0, warnings: 0, tripMessages: 0, notices: 0, termsNotices: 0 };
   try {
     await sendPolicyNotices(now, results);
     await sendTermsUpdateNotices(now, results);
     await syncCommissionRecords(now);
     await applyLateCharges(now);
     await sendDeadlineWarnings(now, results);
+    await syncTripCommissions({ now });
+    await applyTripLateCharges({ now });
+    results.tripMessages = await sendTripCommissionMessages(now);
 
-    const overdue = await overdueByDriver(now);
+    const overdueMonths = await overdueByDriver(now);
     // Drivers an admin set to also enforce older months: check them from their own start.
     const early = await User.find({ role: USER_ROLES.DRIVER, commissionEnforceFrom: { $ne: null } }).select('commissionEnforceFrom');
     for (const driver of early) {
@@ -413,8 +440,10 @@ export const runCommissionFreezeSweep = async ({ now = new Date() } = {}) => {
       if (comparePeriods(from, ENFORCE_FROM) >= 0) continue;
       await syncCommissionRecords(now, driver._id, from);
       const own = (await overdueByDriver(now, [driver._id], from)).get(driver._id.toString());
-      if (own?.length) overdue.set(driver._id.toString(), own);
+      if (own?.length) overdueMonths.set(driver._id.toString(), own);
     }
+    const overdue = await overdueTripsByDriver(now);
+    for (const [id, months] of overdueMonths) overdue.set(id, [...monthItems(months), ...(overdue.get(id) || [])]);
     // Everyone overdue, plus everyone currently frozen (who may now be clear).
     const drivers = await User.find({
       role: USER_ROLES.DRIVER,

@@ -3,6 +3,7 @@ import DriverCommission from '../models/DriverCommission.js';
 import User, { USER_ROLES, DRIVER_STATUS } from '../models/User.js';
 import { sendCommissionDueEmail } from './emailService.js';
 import buildAppUrl from '../utils/url.js';
+import { MONTHLY_TRIPS_FILTER } from '../constants/tripCommission.js';
 
 const HOUR = 60 * 60 * 1000;
 const INTERVAL_MS = HOUR;
@@ -58,6 +59,8 @@ export const runCommissionReminderSweep = async ({ now = new Date() } = {}) => {
     const bookings = await Booking.find({
       status: BOOKING_STATUS.CONFIRMED,
       endDate: { $gte: period.start, $lte: period.end },
+      // Trips from 2027 on are billed one by one (tripCommissionService).
+      ...MONTHLY_TRIPS_FILTER,
     }).select('driver totalPrice payableTotal commissionRate commissionAmount');
 
     const byDriver = new Map();

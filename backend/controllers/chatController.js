@@ -3,6 +3,7 @@ import ChatConversation from '../models/ChatConversation.js';
 import ChatMessage from '../models/ChatMessage.js';
 import User, { DRIVER_STATUS, USER_ROLES } from '../models/User.js';
 import Vehicle, { VEHICLE_STATUS } from '../models/Vehicle.js';
+import Review, { REVIEW_STATUS } from '../models/Review.js';
 import Booking, { BOOKING_STATUS } from '../models/Booking.js';
 import CommissionDiscount from '../models/CommissionDiscount.js';
 import TourBrief from '../models/TourBrief.js';
@@ -369,9 +370,27 @@ const findConversationBooking = async (conversation, viewer) => {
     return null;
   }
 
+  // Drivers see a review once it is published; travellers always see their own.
+  const review = await Review.findOne({
+    booking: booking._id,
+    ...(viewer?.id === conversation.driver.toString() ? { status: REVIEW_STATUS.APPROVED } : {}),
+  })
+    .select('rating title comment images createdAt')
+    .lean();
+
   return {
     id: booking._id.toString(),
     status: booking.status,
+    review: review
+      ? {
+          id: review._id.toString(),
+          rating: review.rating,
+          title: review.title || '',
+          comment: review.comment,
+          images: mapAssetUrls(review.images || []),
+          submittedAt: review.createdAt,
+        }
+      : null,
     startDate: booking.startDate,
     endDate: booking.endDate,
     traveler: travellerSnapshotFor(booking, viewer),
@@ -762,10 +781,10 @@ export const sendOffer = async (req, res) => {
 
 // Reasons the traveller can pick when declining; sent to the driver in chat.
 export const DECLINE_REASONS = {
-  price: 'The price is higher than I expected.',
-  dates: 'My dates or plans have changed.',
-  vehicle: 'The vehicle is not right for us.',
-  other_driver: 'I have chosen another driver.',
+  price: 'It is a little over my budget.',
+  dates: 'My travel plans have changed.',
+  vehicle: 'I need a different type of vehicle.',
+  other_driver: 'I have already arranged my trip.',
 };
 
 /**
@@ -801,7 +820,8 @@ export const declineOffer = async (req, res) => {
     const { sanitized: note } = sanitizeMessageContent(String(req.body?.note || '').slice(0, 500));
     const model = (await Vehicle.findById(message.offer.vehicle).select('model').lean())?.model;
     const content = [
-      `I've declined your offer${model ? ` for the ${model}` : ''}.`,
+      // Friendly on purpose: a blunt refusal made some drivers reply angrily.
+      `Thank you for your offer${model ? ` for the ${model}` : ''}. I won't be going ahead with it this time.`,
       reason,
       note ? note.trim() : '',
     ]

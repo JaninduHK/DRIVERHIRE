@@ -79,6 +79,8 @@ const reviewSchema = new mongoose.Schema(
       default: false,
     },
     publishedAt: Date,
+    // When the driver was told it is published, so approving it again stays quiet.
+    driverNotifiedAt: Date,
     // Admin-handpicked for the homepage reviews carousel, independent of recency.
     featured: {
       type: Boolean,

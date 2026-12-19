@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { View, Text, Alert, Pressable } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { MapPin, Calendar, Users } from 'lucide-react-native';
 import { Screen } from '../../../components/Screen';
@@ -50,6 +50,19 @@ export default function Bookings() {
   const [tab, setTab] = useState<'upcoming' | 'completed'>('upcoming');
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const { data, isLoading, isRefetching, refetch } = useBookings();
+
+  // Opened from a "new review" push: fetch the fresh booking and show its review.
+  const { review: reviewedId } = useLocalSearchParams<{ review?: string }>();
+  useEffect(() => {
+    if (!reviewedId) return;
+    router.setParams({ review: undefined });
+    refetch().then(({ data: fresh }) => {
+      const booking = fresh?.find((b) => b.id === reviewedId);
+      if (!booking) return;
+      setTab(isCompleted(booking) ? 'completed' : 'upcoming');
+      setSelectedBooking(booking);
+    });
+  }, [reviewedId, refetch, router]);
 
   const respond = useMutation({
     mutationFn: ({ id, action }: { id: string; action: 'accept' | 'reject' }) => respondToBooking(id, action),

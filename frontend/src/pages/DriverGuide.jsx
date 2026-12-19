@@ -316,7 +316,7 @@ const DriverGuide = () => (
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
                 <div className="text-xs font-extrabold uppercase tracking-wide text-slate-400">Commission</div>
                 <div className="mt-2 text-4xl font-extrabold tracking-tight text-slate-900">{COMMISSION_RATE}%</div>
-                <p className="mt-3 text-[14.5px] leading-relaxed text-slate-600">You deposit it at the start of each month for the bookings on your account.</p>
+                <p className="mt-3 text-[14.5px] leading-relaxed text-slate-600">You pay it trip by trip. You can pay from the day the trip starts, and at the latest by the end of the third day after it ends. Deposit it to our bank account and upload the slip in My Earnings. Trips that start before 1 January 2027 are still paid by the 10th of the following month.</p>
               </div>
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5 sm:p-6">
                 <div className="text-xs font-extrabold uppercase tracking-wide text-slate-400">If we discount the traveller</div>

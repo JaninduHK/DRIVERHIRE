@@ -16,7 +16,7 @@ const periodName = (key) => {
 /** Message shown when a driver frozen for unpaid commission tries to act. */
 export const commissionFrozenMessage = (periods = []) => {
   const months = periods.length ? periods.map(periodName).join(', ') : 'a previous month';
-  return `Your account is frozen because your commission for ${months} is unpaid. Pay it and upload the slip in My Earnings; your account unfreezes once our team confirms the payment.`;
+  return `Your account is frozen because your commission for ${months} is unpaid. Pay it and upload the slip in My Earnings to unfreeze your account.`;
 };
 
 export const checkMessagingSuspension = async (userId) => {

@@ -2,6 +2,7 @@ import DeletedDriverRecord from '../models/DeletedDriverRecord.js';
 import Booking, { BOOKING_STATUS } from '../models/Booking.js';
 import Review from '../models/Review.js';
 import Vehicle from '../models/Vehicle.js';
+import TripCommission, { TRIP_COMMISSION_STATUS } from '../models/TripCommission.js';
 import DriverCommission, { COMMISSION_STATUS } from '../models/DriverCommission.js';
 import { USER_ROLES } from '../models/User.js';
 
@@ -29,12 +30,18 @@ export const archiveDriverForDeletion = async (user, { actorId = null } = {}) =>
   const existing = await DeletedDriverRecord.findOne({ driver: user._id }).lean();
   if (existing) return existing;
 
-  const [vehicles, bookings, commissions, reviewCount] = await Promise.all([
+  const [vehicles, bookings, commissions, tripCommissions, reviewCount] = await Promise.all([
     Vehicle.find({ driver: user._id }).select('model year pricePerDay seats status').lean(),
     Booking.find({ driver: user._id })
       .select('status totalPrice commissionAmount endDate')
       .lean(),
     DriverCommission.find({ driver: user._id }).select('commissionDue status').lean(),
+    TripCommission.find({
+      driver: user._id,
+      status: { $nin: [TRIP_COMMISSION_STATUS.PAID, TRIP_COMMISSION_STATUS.WAIVED, TRIP_COMMISSION_STATUS.VOID] },
+    })
+      .select('amount lateFee lateInterest')
+      .lean(),
     Review.countDocuments({ driver: user._id }),
   ]);
 
@@ -51,7 +58,8 @@ export const archiveDriverForDeletion = async (user, { actorId = null } = {}) =>
     commissionCharged: settled.reduce((sum, booking) => sum + (booking.commissionAmount || 0), 0),
     commissionOutstanding: commissions
       .filter((row) => row.status !== COMMISSION_STATUS.APPROVED)
-      .reduce((sum, row) => sum + (row.commissionDue || 0), 0),
+      .reduce((sum, row) => sum + (row.commissionDue || 0), 0) +
+      tripCommissions.reduce((sum, row) => sum + (row.amount || 0) + (row.lateFee || 0) + (row.lateInterest || 0), 0),
     reviewCount,
     lastBookingAt: settled.reduce(
       (latest, booking) => (!latest || booking.endDate > latest ? booking.endDate : latest),

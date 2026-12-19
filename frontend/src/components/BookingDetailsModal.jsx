@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { X, Calendar, MapPin, Plane, User2, Mail, Phone, Car } from 'lucide-react';
+import { X, Calendar, MapPin, Plane, User2, Mail, Phone, Car, Star } from 'lucide-react';
 import { OfferInclusionList } from './OfferInclusions.jsx';
 import { useI18n } from '../i18n/I18nProvider.jsx';
 
@@ -13,6 +13,7 @@ const fmtDate = (value, intl = 'en-US') => {
 
 const STATUS_STYLES = {
   confirmed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  completed: 'bg-slate-50 text-slate-600 border-slate-200',
   pending: 'bg-amber-50 text-amber-700 border-amber-200',
   cancelled: 'bg-rose-50 text-rose-700 border-rose-200',
   rejected: 'bg-rose-50 text-rose-700 border-rose-200',
@@ -44,7 +45,10 @@ const BookingDetailsModal = ({ booking, onClose }) => {
   const traveler = booking.traveler || {};
   const name = traveler.fullName || booking.travelerName || t('chat.booking.traveller');
   const vehicleModel = booking.vehicleModel || booking.vehicle?.model;
-  const status = (booking.status || 'pending').toLowerCase();
+  const stored = (booking.status || 'pending').toLowerCase();
+  // "completed" is never stored: a confirmed trip is done once its end date passes.
+  const ended = Boolean(booking.endDate) && new Date(booking.endDate).getTime() < Date.now();
+  const status = stored === 'confirmed' && ended ? 'completed' : stored;
   const hasRoute = booking.startPoint || booking.endPoint;
   const hasFlight = booking.flightNumber || booking.arrivalTime || booking.departureTime;
 
@@ -88,6 +92,12 @@ const BookingDetailsModal = ({ booking, onClose }) => {
         </div>
 
         <div className="space-y-5 px-5 py-5">
+          {booking.review ? (
+            <Section title={t('chat.booking.review')}>
+              <Review review={booking.review} />
+            </Section>
+          ) : null}
+
           <Section title={t('chat.booking.traveller')}>
             <Row icon={User2} label={t('chat.booking.name')} value={name} />
             {traveler.email ? (
@@ -156,6 +166,34 @@ const BookingDetailsModal = ({ booking, onClose }) => {
     </div>
   );
 };
+
+function Review({ review }) {
+  const { t, intl } = useI18n();
+  return (
+    <>
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-0.5" role="img" aria-label={t('chat.booking.reviewStars', { rating: review.rating })}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <Star key={n} className="h-4 w-4" fill={n <= review.rating ? '#f5b042' : '#e2e8ea'} stroke="none" />
+          ))}
+          <b className="ml-1.5 text-[13.5px] text-ink">{Number(review.rating).toFixed(1)}</b>
+        </div>
+        {review.submittedAt ? <span className="text-[12px] text-muted-soft">{fmtDate(review.submittedAt, intl)}</span> : null}
+      </div>
+      {review.title ? <p className="break-words text-[13.5px] font-bold text-ink">{review.title}</p> : null}
+      {review.comment ? <p className="whitespace-pre-line break-words text-[13.5px] leading-relaxed text-ink-soft">{review.comment}</p> : null}
+      {review.images?.length ? (
+        <div className="flex flex-wrap gap-2">
+          {review.images.map((url) => (
+            <a key={url} href={url} target="_blank" rel="noreferrer">
+              <img src={url} alt={t('chat.booking.reviewPhoto')} loading="lazy" className="h-16 w-16 rounded-xl object-cover" />
+            </a>
+          ))}
+        </div>
+      ) : null}
+    </>
+  );
+}
 
 function Section({ title, children }) {
   return (

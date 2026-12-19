@@ -54,6 +54,8 @@ import {
   fetchUsers,
   fetchUserDeletionPreview,
   deleteUserAccount as deleteUserAccountRequest,
+  fetchCommissionCounts,
+  fetchCommissionLedger,
 } from '../services/adminApi.js';
 import {
   fetchCurrentUser as fetchProfileCurrentUser,
@@ -76,6 +78,9 @@ import UsersPanel from './admin/UsersPanel.jsx';
 import DriversPanel, { DriverApprovalSetting } from './admin/DriversPanel.jsx';
 import VehiclesPanel from './admin/VehiclesPanel.jsx';
 import PaymentsPanel from './admin/PaymentsPanel.jsx';
+import TripPaymentsPanel from './admin/TripPaymentsPanel.jsx';
+import { ledgerCsvRows, stateLabel } from './admin/commissionFormat.js';
+import AppVersionSetting from './admin/AppVersionSetting.jsx';
 import ReviewsPanel from './admin/ReviewsPanel.jsx';
 import VerificationPanel from './admin/VerificationPanel.jsx';
 import CoverPhotosReview from './admin/CoverPhotosReview.jsx';
@@ -280,6 +285,15 @@ const AdminDashboard = () => {
     }
   }, [commissionMonth]);
 
+  const [commissionCounts, setCommissionCounts] = useState({ tripSlips: 0, held: 0, monthlySlips: [] });
+  const loadCommissionCounts = useCallback(() => {
+    fetchCommissionCounts().then(setCommissionCounts).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    loadCommissionCounts();
+  }, [activeSection, loadCommissionCounts]);
+
   const handleCommissionMonthChange = useCallback((monthValue) => {
     setCommissionMonth(monthValue);
   }, []);
@@ -434,6 +448,7 @@ const AdminDashboard = () => {
     try {
       const { commission } = await updateAdminCommissionStatus(driverId, year, month, payload);
       setCommissionState((prev) => ({ ...prev, items: prev.items.map((item) => (item.driverId === commission.driverId ? commission : item)), updatingId: null }));
+      loadCommissionCounts();
       toast.success(
         commission.status === 'approved'
           ? 'Payment confirmed.'
@@ -446,7 +461,7 @@ const AdminDashboard = () => {
       toast.error(error?.message || 'Unable to update payment status.');
       throw error;
     }
-  }, []);
+  }, [loadCommissionCounts]);
 
   const handleOfferDelete = useCallback(async (offerId) => {
     setOfferState((prev) => ({ ...prev, deletingId: offerId }));
@@ -568,7 +583,13 @@ const AdminDashboard = () => {
   const pendingBookingCount = useMemo(() => bookingState.items.filter((b) => b.status === 'pending').length, [bookingState.items]);
   const openBriefsCount = useMemo(() => briefState.items.filter((b) => b.status === 'open').length, [briefState.items]);
   const pendingOfferCount = useMemo(() => offerState.items.filter((o) => o.status === 'pending').length, [offerState.items]);
-  const pendingCommissionCount = useMemo(() => commissionState.items.filter((c) => c.status === 'submitted').length, [commissionState.items]);
+  const monthlySlipCount = commissionCounts.monthlySlips.reduce((total, entry) => total + entry.count, 0);
+  const slipCount = commissionCounts.tripSlips + monthlySlipCount;
+  const pendingCommissionCount = slipCount + commissionCounts.held;
+  const commissionTodo = [
+    slipCount ? `${slipCount} payment slip${slipCount === 1 ? '' : 's'} to check` : '',
+    commissionCounts.held ? `${commissionCounts.held} cancelled trip${commissionCounts.held === 1 ? '' : 's'} on hold` : '',
+  ].filter(Boolean).join(' and ');
   const flaggedConversationCount = useMemo(
     () => conversationState.items.filter((c) => Array.isArray(c.messages) && c.messages.some((m) => m.warning)).length,
     [conversationState.items]
@@ -811,6 +832,8 @@ const AdminDashboard = () => {
     () => licenseState.items.filter((l) => matches(term, [l.driverName, l.driverEmail, l.licenseType])),
     [licenseState.items, term]
   );
+  // Trips starting from 2027 are paid one by one; earlier ones by month.
+  const [paymentsView, setPaymentsView] = useState(() => (Date.now() >= Date.UTC(2026, 11, 31, 18, 30) ? 'trips' : 'monthly'));
   const filteredCommissions = useMemo(
     () => commissionState.items.filter((c) => matches(term, [c.driver?.name, c.driver?.email, c.periodLabel, c.status])),
     [commissionState.items, term]
@@ -822,6 +845,7 @@ const AdminDashboard = () => {
         downloadCsv('bookings', filteredBookings.map((b) => ({
           ref: b.id, traveler: b.traveler?.fullName || '', driver: b.driver?.name || '', vehicle: b.vehicle?.model || '',
           start: formatDate(b.startDate), end: formatDate(b.endDate), total: b.totalPrice || 0, status: b.status,
+          commission: b.commissionAmount || 0, commissionStatus: stateLabel(b.commissionState),
         })));
         break;
       case 'discounts':
@@ -851,6 +875,14 @@ const AdminDashboard = () => {
         downloadCsv('vehicles', filteredVehicles.map((v) => ({ model: v.model, year: v.year, pricePerDay: v.pricePerDay, seats: v.seats || '', status: v.status, driver: v.driver?.name || '' })));
         break;
       case 'payments':
+        if (paymentsView === 'trips') {
+          fetchCommissionLedger()
+            .then(({ rows }) =>
+              downloadCsv('trip-commission', ledgerCsvRows(rows.filter((row) => matches(term, [row.driver?.name, row.driver?.email, row.travellerName, row.route, row.datesLabel, row.bookingId]))))
+            )
+            .catch((error) => toast.error(error.message || 'Unable to export.'));
+          break;
+        }
         downloadCsv('driver-payments', filteredCommissions.map((c) => ({
           driver: c.driver?.name || '', period: c.periodLabel, bookings: c.bookingCount, gross: c.totalGross || 0,
           commissionDue: c.commissionDue || 0, driverEarnings: c.driverEarnings || 0, status: c.status,
@@ -865,7 +897,7 @@ const AdminDashboard = () => {
       default:
         break;
     }
-  }, [activeSection, filteredBookings, filteredDiscounts, filteredBriefs, filteredOffers, filteredConversations, filteredUsers, filteredDrivers, filteredVehicles, filteredCommissions, filteredReviews, filteredLicenses]);
+  }, [activeSection, filteredBookings, filteredDiscounts, filteredBriefs, filteredOffers, filteredConversations, filteredUsers, filteredDrivers, filteredVehicles, filteredCommissions, filteredReviews, filteredLicenses, paymentsView, term]);
 
   const navGroups = [
     { items: [{ id: 'overview', label: 'Overview', icon: LayoutDashboard }] },
@@ -905,7 +937,7 @@ const AdminDashboard = () => {
 
   let content;
   if (activeSection === 'overview') {
-    content = <OverviewPanel bookings={bookingState.items} briefs={briefState.items} drivers={driverState.items} vehicles={vehicleState.items} onNavigate={handleSectionChange} />;
+    content = <OverviewPanel bookings={bookingState.items} briefs={briefState.items} drivers={driverState.items} vehicles={vehicleState.items} commissionTodo={commissionTodo} onNavigate={handleSectionChange} />;
   } else if (activeSection === 'bookings') {
     content = (
       <BookingsPanel
@@ -950,6 +982,7 @@ const AdminDashboard = () => {
     content = (
       <div className="flex flex-col gap-4">
         <DriverApprovalSetting />
+        <AppVersionSetting />
         <DriversPanel
           state={{ ...driverState, items: filteredDrivers }}
           onRetry={loadDrivers}
@@ -971,13 +1004,25 @@ const AdminDashboard = () => {
     );
   } else if (activeSection === 'payments') {
     content = (
-      <PaymentsPanel
-        state={{ ...commissionState, items: filteredCommissions }}
-        month={commissionMonth}
-        onMonthChange={handleCommissionMonthChange}
-        onReload={loadCommissions}
-        onStatusChange={handleCommissionStatusChange}
-      />
+      <div className="flex flex-col gap-4">
+        <div className="inline-flex self-start rounded-xl bg-surface p-1 shadow-card">
+          {[['trips', 'Per trip (from 2027)', commissionCounts.tripSlips + commissionCounts.held], ['monthly', 'By month (before 2027)', monthlySlipCount]].map(([id, label, waiting]) => (
+            <button key={id} type="button" aria-pressed={paymentsView === id} onClick={() => setPaymentsView(id)} className={`rounded-lg px-4 py-2 text-sm font-bold transition ${paymentsView === id ? 'bg-canvas text-ink' : 'text-muted-soft hover:text-muted'}`}>{label}{waiting ? <span className="ml-2 rounded-full bg-rose-500 px-2 py-0.5 text-[11px] font-extrabold text-white">{waiting}</span> : null}</button>
+          ))}
+        </div>
+        {paymentsView === 'trips' ? (
+          <TripPaymentsPanel searchTerm={term} onChanged={loadCommissionCounts} />
+        ) : (
+          <PaymentsPanel
+            state={{ ...commissionState, items: filteredCommissions }}
+            month={commissionMonth}
+            waitingMonths={commissionCounts.monthlySlips}
+            onMonthChange={handleCommissionMonthChange}
+            onReload={loadCommissions}
+            onStatusChange={handleCommissionStatusChange}
+          />
+        )}
+      </div>
     );
   } else if (activeSection === 'reviews') {
     content = (

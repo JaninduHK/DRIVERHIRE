@@ -1,7 +1,9 @@
 import type { ComponentType } from 'react';
 import { View, Text, Pressable, ScrollView, Modal, Linking } from 'react-native';
-import { X, Calendar, MapPin, Plane, User2, Mail, Phone, Car } from 'lucide-react-native';
-import { formatDateRange } from '../lib/format';
+import { Image } from 'expo-image';
+import { X, Calendar, MapPin, Plane, User2, Mail, Phone, Car, Star } from 'lucide-react-native';
+import { resolveAssetUrl } from '../api/client';
+import { formatDate, formatDateRange } from '../lib/format';
 import { colors } from '../theme/colors';
 import type { Booking } from '../types';
 
@@ -29,7 +31,10 @@ export function BookingDetailsSheet({
   const traveler = booking.traveler || {};
   const name = traveler.fullName || traveler.name || booking.travelerName || 'Traveller';
   const vehicle = booking.vehicleModel || booking.vehicle?.model;
-  const status = (booking.status ?? 'pending').toLowerCase();
+  const stored = (booking.status ?? 'pending').toLowerCase();
+  // "completed" is never stored: a confirmed trip is done once its end date passes.
+  const ended = Boolean(booking.endDate) && new Date(booking.endDate as string).getTime() < Date.now();
+  const status = stored === 'confirmed' && ended ? 'completed' : stored;
   const start = booking.startPoint || booking.pickupLocation;
   const end = booking.endPoint || booking.dropoffLocation;
   const hasFlight = booking.flightNumber || booking.arrivalTime || booking.departureTime;
@@ -64,6 +69,12 @@ export function BookingDetailsSheet({
           </View>
 
           <ScrollView showsVerticalScrollIndicator={false}>
+            {booking.review ? (
+              <Section title="Traveller review">
+                <Review review={booking.review} />
+              </Section>
+            ) : null}
+
             <Section title="Traveller">
               <Row icon={User2} label="Name" value={name} />
               {traveler.email ? (
@@ -106,6 +117,34 @@ export function BookingDetailsSheet({
         </View>
       </View>
     </Modal>
+  );
+}
+
+function Review({ review }: { review: NonNullable<Booking['review']> }) {
+  const images = (review.images ?? []).map(resolveAssetUrl).filter((url): url is string => Boolean(url));
+  return (
+    <View className="gap-2">
+      <View className="flex-row items-center justify-between">
+        <View className="flex-row items-center gap-0.5" accessible accessibilityLabel={`${review.rating} out of 5 stars`}>
+          {[1, 2, 3, 4, 5].map((n) => (
+            <Star key={n} size={16} color={n <= review.rating ? colors.star : colors.line} fill={n <= review.rating ? colors.star : colors.line} />
+          ))}
+          <Text className="ml-1.5 font-xheavy text-[13.5px] text-ink">{review.rating.toFixed(1)}</Text>
+        </View>
+        {review.submittedAt ? <Text className="font-med text-[11.5px] text-muted-soft">{formatDate(review.submittedAt)}</Text> : null}
+      </View>
+      {review.title ? <Text className="font-heavy text-[13.5px] text-ink">{review.title}</Text> : null}
+      {review.comment ? <Text className="font-med text-[13px] leading-5 text-ink-soft">{review.comment}</Text> : null}
+      {images.length ? (
+        <View className="flex-row flex-wrap gap-2">
+          {images.map((url) => (
+            <Pressable key={url} accessibilityRole="imagebutton" accessibilityLabel="Open review photo" onPress={() => Linking.openURL(url)}>
+              <Image source={{ uri: url }} style={{ width: 64, height: 64, borderRadius: 12 }} contentFit="cover" />
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+    </View>
   );
 }
 

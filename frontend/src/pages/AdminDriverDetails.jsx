@@ -39,6 +39,8 @@ import {
 } from '../services/adminApi.js';
 import { fetchCurrentUser } from '../services/profileApi.js';
 import { clearStoredToken } from '../services/authToken.js';
+import { bookingPaymentPath, money, paymentLabel } from './admin/commissionFormat.js';
+import { LedgerTable } from './admin/tripCommissionRows.jsx';
 import AdminShell from './admin/AdminShell.jsx';
 import AdminModal from './admin/AdminModal.jsx';
 import { ADMIN_NAV_GROUPS } from './admin/adminNav.js';
@@ -441,9 +443,15 @@ const ReviewsTab = ({ reviews }) => {
   ))}</div>;
 };
 
-const PaymentsTab = ({ commissions }) => {
-  if (!commissions.length) return <EmptyState icon={Wallet} text="No commission or payment records exist for this driver." />;
-  return <div className="flex flex-col gap-4">{commissions.map((commission) => (
+const PaymentsTab = ({ commissions, tripCommissions, recordPath }) => {
+  const navigate = useNavigate();
+  const rows = tripCommissions?.rows || [];
+  const payments = tripCommissions?.payments || [];
+  if (!commissions.length && !rows.length && !payments.length) return <EmptyState icon={Wallet} text="No commission or payment records exist for this driver." />;
+  return <div className="flex flex-col gap-4">
+    {rows.length ? <Panel title="Commission per trip" subtitle="Trips starting from 1 January 2027."><div className="-m-5"><LedgerTable rows={rows} showDriver={false} onOpen={(row) => navigate(bookingPaymentPath(row.bookingId), { state: { from: recordPath } })} /></div></Panel> : null}
+    {payments.length ? <Panel title="Payments" subtitle="Slips and payments recorded by an admin. Check or undo them from the booking or Payments."><ul className="divide-y divide-hairline">{payments.map((payment) => <li key={payment.id} className="flex flex-wrap items-center justify-between gap-3 py-3 text-[12.5px] first:pt-0 last:pb-0"><div><b className="text-ink">{payment.ref}</b> <span className="text-muted">{formatDateTime(payment.createdAt)}</span><p className="text-muted">{payment.trips.map((trip) => `${trip.bookingDeleted ? 'Deleted booking' : trip.travellerName} (${trip.datesLabel})`).join(', ')}</p>{payment.note ? <p className="text-muted-soft">{payment.note}</p> : null}</div><div className="flex items-center gap-3">{payment.slipUrl ? <a href={payment.slipUrl} target="_blank" rel="noreferrer" className="font-bold text-brand-dark hover:underline">View slip</a> : null}<span className={tagClass({ submitted: 'blue', approved: 'green', rejected: 'red' }[payment.status])}>{paymentLabel(payment)}</span><b className="text-ink">{money(payment.amount)}</b></div></li>)}</ul></Panel> : null}
+    {commissions.map((commission) => (
     <Panel key={commission.id} title={commission.periodLabel} subtitle={`${commission.bookingCount || 0} completed bookings`} action={<span className={statusTag(commission.status)}>{commission.status}</span>}>
       <div className="grid gap-4 sm:grid-cols-4"><Stat value={formatCurrency(commission.totalGross)} label="Gross" /><Stat value={formatCurrency(commission.commissionDue)} label="Commission due" /><Stat value={formatCurrency(commission.driverEarnings)} label="Driver earnings" /><Stat value={`${Math.round(Number(commission.commissionRate || 0) * 100)}%`} label="Rate" /></div>
       <dl className="mt-5 grid gap-x-6 lg:grid-cols-2"><div><DetailRow label="Payment slip">{commission.paymentSlipUrl ? <a href={commission.paymentSlipUrl} target="_blank" rel="noreferrer" className="text-brand-dark hover:underline">{commission.paymentSlipFilename || 'Open payment slip'}</a> : null}</DetailRow><DetailRow label="Slip uploaded"><Timestamp value={commission.paymentSlipUploadedAt} /></DetailRow></div><div><DetailRow label="Admin note" value={commission.adminNote} /><DetailRow label="Recalculated"><Timestamp value={commission.lastRecalculatedAt} /></DetailRow><DetailRow label="Updated"><Timestamp value={commission.updatedAt} /></DetailRow></div></dl>
@@ -632,7 +640,7 @@ const AdminDriverDetails = () => {
     ['bookings', 'Bookings', data.bookings.length],
     ['offers', 'Offers & chats', data.offers.length + data.conversations.length],
     ['reviews', 'Reviews', data.reviews.length],
-    ['payments', 'Payments', data.commissions.length],
+    ['payments', 'Payments', data.commissions.length + (data.tripCommissions?.rows.length || 0)],
     ['activity', 'Activity', data.activity.length],
   ];
 
@@ -676,7 +684,7 @@ const AdminDriverDetails = () => {
       {activeTab === 'bookings' ? <BookingsTab bookings={data.bookings} /> : null}
       {activeTab === 'offers' ? <OffersChatsTab offers={data.offers} conversations={data.conversations} /> : null}
       {activeTab === 'reviews' ? <ReviewsTab reviews={data.reviews} /> : null}
-      {activeTab === 'payments' ? <PaymentsTab commissions={data.commissions} /> : null}
+      {activeTab === 'payments' ? <PaymentsTab commissions={data.commissions} tripCommissions={data.tripCommissions} recordPath={`/admin/drivers/${driverId}`} /> : null}
       {activeTab === 'activity' ? <ActivityTab activity={data.activity} /> : null}
 
       <AdminModal open={modal === 'edit'} onClose={closeModal} title="Edit driver details" subtitle="Account registration time remains unchanged; member since is a separate public date.">

@@ -3,6 +3,7 @@ import User from '../models/User.js';
 import Booking, { BOOKING_STATUS } from '../models/Booking.js';
 import Review from '../models/Review.js';
 import Vehicle from '../models/Vehicle.js';
+import CommissionPayment from '../models/CommissionPayment.js';
 import DriverCommission from '../models/DriverCommission.js';
 import RefreshToken from '../models/RefreshToken.js';
 import TourBrief from '../models/TourBrief.js';
@@ -65,6 +66,12 @@ const purgeCloudinaryAssets = async (user) => {
   for (const commission of commissions) {
     const isPdf = (commission.paymentSlipUrl || '').includes('.pdf');
     if (await safeDelete(commission.paymentSlipUrl, isPdf ? 'raw' : 'image')) {
+      removed.commissionSlips += 1;
+    }
+  }
+  const payments = await CommissionPayment.find({ driver: user._id, slipUrl: { $nin: ['', null] } }).select('slipUrl');
+  for (const payment of payments) {
+    if (await safeDelete(payment.slipUrl, payment.slipUrl.includes('.pdf') ? 'raw' : 'image')) {
       removed.commissionSlips += 1;
     }
   }

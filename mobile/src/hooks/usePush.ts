@@ -11,7 +11,10 @@ const hrefForData = (data: Record<string, unknown> | undefined): Href | null => 
     case 'brief':
       return data.briefId ? (`/(app)/request/${data.briefId}` as Href) : ('/(app)/briefs' as Href);
     case 'booking':
+      if (data.review && data.bookingId) return `/(app)/(tabs)/bookings?review=${data.bookingId}` as Href;
       return '/(app)/(tabs)/bookings' as Href;
+    case 'commission':
+      return '/(app)/earnings' as Href;
     default:
       return null;
   }

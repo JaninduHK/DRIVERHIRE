@@ -6,12 +6,14 @@ import CommissionDiscount from '../models/CommissionDiscount.js';
 import { getSetting, SETTING_KEYS } from '../models/Setting.js';
 import { DEFAULT_BANK_DETAILS } from '../config/bankDetailsDefaults.js';
 import { buildAssetUrl } from '../utils/assetUtils.js';
+import { MONTHLY_TRIPS_FILTER, TRIP_COMMISSION_FROM } from '../constants/tripCommission.js';
+import { refreshDriverFreeze } from '../services/commissionFreezeService.js';
 import * as cloudinaryService from '../services/cloudinaryService.js';
 
 // Bank details are admin-editable (see adminController.updateAdminSettings);
 // merge over the defaults so an unset or partially-filled setting never
 // surfaces blank fields to drivers.
-const getPlatformBankDetails = async () => {
+export const getPlatformBankDetails = async () => {
   const stored = await getSetting(SETTING_KEYS.PLATFORM_BANK_DETAILS, {});
   return { ...DEFAULT_BANK_DETAILS, ...(stored && typeof stored === 'object' ? stored : {}) };
 };
@@ -85,7 +87,7 @@ const buildPeriodMeta = (year, month) => {
     })(),
     slipUploadOpensLabel: `1 ${MONTH_NAMES[month % 12]} ${month === 12 ? year + 1 : year}`,
     // Due by the end of the 10th of the following month, Sri Lanka time (freeze deadline).
-    commissionDueDate: new Date(Date.UTC(year, month, 11) - SL_OFFSET_MS).toISOString(),
+    commissionDueDate: new Date(Date.UTC(year, month, 11) - SL_OFFSET_MS - 1).toISOString(),
   };
 };
 
@@ -163,6 +165,8 @@ export const getDriverEarningsSummary = async (req, res) => {
       driver: req.user.id,
       status: BOOKING_STATUS.CONFIRMED,
       endDate: { $gte: periodStart, $lte: periodEnd },
+      // Trips from 2027 on are billed one by one (tripCommissionController).
+      ...MONTHLY_TRIPS_FILTER,
     })
       .sort({ endDate: 1 })
       .exec();
@@ -239,6 +243,16 @@ export const getDriverEarningsSummary = async (req, res) => {
 
     await commissionRecord.save();
 
+    // Every trip ending this month, per-trip commission ones included: the app's "This month" tile.
+    const perTrip = await Booking.find({
+      driver: req.user.id,
+      status: BOOKING_STATUS.CONFIRMED,
+      endDate: { $gte: periodStart, $lte: periodEnd },
+      startDate: { $gte: TRIP_COMMISSION_FROM },
+    })
+      .select('driverEarnings')
+      .lean();
+
     const activeDiscount = await CommissionDiscount.findOne({
       active: true,
       startDate: { $lte: periodEnd },
@@ -256,6 +270,7 @@ export const getDriverEarningsSummary = async (req, res) => {
         commissionRate: commissionRecord.commissionRate,
         effectiveCommissionRate: effectiveRate,
         driverEarnings: driverEarningsTotal,
+        allTripsEarnings: roundCurrency(driverEarningsTotal + perTrip.reduce((sum, b) => sum + (b.driverEarnings || 0), 0)),
       },
       commission: shapeCommissionRecord(commissionRecord, req),
       bookings: bookingSummaries,
@@ -365,7 +380,15 @@ export const uploadCommissionPaymentSlip = async (req, res) => {
       commission.paymentSlipFilename = filename; // Store just the filename for reference
       commission.paymentSlipUploadedAt = new Date();
       commission.status = COMMISSION_STATUS.SUBMITTED;
+      commission.history.push({
+        at: new Date(),
+        by: req.user.id,
+        action: 'slip',
+        amount: Math.round(((commission.commissionDue || 0) + (commission.lateFee || 0) + (commission.lateInterest || 0)) * 100) / 100,
+      });
       await commission.save();
+      // A slip in review lifts the freeze right away.
+      await refreshDriverFreeze(req.user.id);
 
       return res.json({
         message: 'Payment slip uploaded successfully.',

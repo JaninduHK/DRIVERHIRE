@@ -50,10 +50,14 @@
       "pending": "ожидает",
       "confirmed": "подтверждено",
       "cancelled": "отменено",
-      "rejected": "отклонено"
+      "rejected": "отклонено",
+      "completed": "завершено"
     },
     "travellers": "Путешественники",
-    "notProvided": "Не указано"
+    "notProvided": "Не указано",
+    "review": "Отзыв путешественника",
+    "reviewStars": "{rating} из 5 звёзд",
+    "reviewPhoto": "Фото к отзыву"
   },
   "photos": {
     "vehicle": "Автомобиль",
