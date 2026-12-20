@@ -1,10 +1,8 @@
 {
   "hero": {
     "badge": "À propos de Car with Driver LK",
-    "title": "Des réservations de chauffeurs transparentes pour chaque voyage au Sri Lanka.",
-    "lead": "Nous aidons les voyageurs à rencontrer des chauffeurs sri-lankais vérifiés, à comparer de vraies options et à convenir de prix et d'itinéraires clairs avant même d'atterrir. Notre mission est simple : des voyages sûrs, équitables et sans stress, pour les voyageurs comme pour les chauffeurs locaux.",
-    "builtFor": "Conçu pour les voyageurs indépendants et les familles.",
-    "coverage": "Présents sur les principaux itinéraires et destinations."
+    "title": "Car with Driver LK : le site de comparaison de chauffeurs privés au Sri Lanka",
+    "lead": "Nous aidons les voyageurs à rencontrer des chauffeurs sri-lankais vérifiés, à comparer de vraies options et à convenir de prix et d'itinéraires clairs avant même d'atterrir. Notre mission est simple : des voyages sûrs, équitables et sans stress, pour les voyageurs comme pour les chauffeurs locaux."
   },
   "pillars": {
     "eyebrow": "Ce qui nous distingue",
@@ -51,7 +49,7 @@
     },
     "based": {
       "q": "Où l'entreprise est-elle basée ?",
-      "a": "La plateforme est gérée par une petite équipe qui connaît très bien le Sri Lanka et possède des années d'expérience dans le tourisme et le service client. Notre position indépendante nous aide à rester neutres, transparents et équitables dans notre soutien aux voyageurs comme aux chauffeurs."
+      "a": "Car with Driver LK est exploité par Car With Driver (PVT) Ltd, une société enregistrée au Sri Lanka (numéro d'enregistrement PV00378014). La plateforme est gérée par une petite équipe qui connaît très bien le Sri Lanka et possède des années d'expérience dans le tourisme et le service client. Notre position indépendante nous aide à rester neutres, transparents et équitables dans notre soutien aux voyageurs comme aux chauffeurs."
     },
     "money": {
       "q": "Comment Car with Driver LK gagne-t-il de l'argent ?",
@@ -81,14 +79,18 @@
   "testimonials": {
     "eyebrow": "Témoignages",
     "title": "Ce que les voyageurs disent de Car with Driver LK",
-    "lead": "Une sélection d'expériences récentes de clients qui ont utilisé notre plateforme pour organiser leur voyage au Sri Lanka.",
-    "spain": {
-      "location": "Espagne",
-      "feedback": "« Chaque devis correspondait au prix final, et le chauffeur que nous avons rencontré à Colombo était exactement celui que nous avions réservé. Le dossier de confirmation nous a donné la confiance nécessaire pour explorer la côte sud sans stress. »"
-    },
-    "india": {
-      "location": "Inde",
-      "feedback": "« Notre itinéraire a changé deux fois et la plateforme a pris en compte les modifications instantanément. Avoir une équipe d'assistance disponible a rendu le trajet de Kandy à Ella détendu et agréable. »"
-    }
+    "lead": "Des avis cinq étoiles récents sur les chauffeurs présents sur notre site."
+  },
+  "facts": {
+    "drivers": "Chauffeurs inscrits",
+    "reviews": "Avis de voyageurs",
+    "rating": "Note moyenne",
+    "fee": "Frais de réservation"
+  },
+  "company": {
+    "title": "Informations sur l'entreprise",
+    "name": "Société enregistrée",
+    "number": "Numéro d'enregistrement",
+    "country": "Pays"
   }
 }

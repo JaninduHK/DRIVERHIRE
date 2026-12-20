@@ -1,10 +1,8 @@
 {
   "hero": {
     "badge": "Über Car with Driver LK",
-    "title": "Transparente Fahrerbuchungen für jede Reise durch Sri Lanka.",
-    "lead": "Wir helfen Reisenden, geprüfte srilankische Fahrer kennenzulernen, echte Optionen zu vergleichen und klare Preise und Routen zu vereinbaren, bevor sie landen. Unser Ziel ist einfach: sicheres, faires und stressfreies Reisen für Reisende und einheimische Fahrer.",
-    "builtFor": "Gemacht für Individualreisende & Familien.",
-    "coverage": "Unterwegs auf allen wichtigen Routen und zu allen wichtigen Zielen."
+    "title": "Car with Driver LK: Sri Lankas Vergleichswebsite für Privatfahrer",
+    "lead": "Wir helfen Reisenden, geprüfte srilankische Fahrer kennenzulernen, echte Optionen zu vergleichen und klare Preise und Routen zu vereinbaren, bevor sie landen. Unser Ziel ist einfach: sicheres, faires und stressfreies Reisen für Reisende und einheimische Fahrer."
   },
   "pillars": {
     "eyebrow": "Was uns unterscheidet",
@@ -51,7 +49,7 @@
     },
     "based": {
       "q": "Wo hat das Unternehmen seinen Sitz?",
-      "a": "Die Plattform wird von einem kleinen Team mit fundierter Ortskenntnis von Sri Lanka und langjähriger Erfahrung in Tourismus und Kundenservice betrieben. Unsere unabhängige Position hilft uns, neutral, transparent und fair zu bleiben, wenn wir Reisende und Fahrer unterstützen."
+      "a": "Car with Driver LK wird von Car With Driver (PVT) Ltd betrieben, einem in Sri Lanka eingetragenen Unternehmen (Registrierungsnummer PV00378014). Die Plattform wird von einem kleinen Team mit fundierter Ortskenntnis von Sri Lanka und langjähriger Erfahrung in Tourismus und Kundenservice betrieben. Unsere unabhängige Position hilft uns, neutral, transparent und fair zu bleiben, wenn wir Reisende und Fahrer unterstützen."
     },
     "money": {
       "q": "Wie verdient Car with Driver LK Geld?",
@@ -81,14 +79,18 @@
   "testimonials": {
     "eyebrow": "Erfahrungsberichte",
     "title": "Was Reisende über Car with Driver LK sagen",
-    "lead": "Eine Auswahl aktueller Erfahrungen von Gästen, die ihre Reisen durch Sri Lanka über unsere Plattform geplant haben.",
-    "spain": {
-      "location": "Spanien",
-      "feedback": "„Jedes Angebot entsprach dem Endpreis, und der Fahrer, den wir in Colombo trafen, war genau der, den wir gebucht hatten. Die Bestätigungsunterlagen gaben uns die Sicherheit, die Südküste stressfrei zu erkunden.“"
-    },
-    "india": {
-      "location": "Indien",
-      "feedback": "„Unsere Reiseroute hat sich zweimal geändert, und die Plattform hat die Änderungen sofort übernommen. Dank eines Support-Teams in Bereitschaft war die Etappe von Kandy nach Ella entspannt und angenehm.“"
-    }
+    "lead": "Aktuelle Fünf-Sterne-Bewertungen von Fahrern auf unserer Website."
+  },
+  "facts": {
+    "drivers": "Gelistete Fahrer",
+    "reviews": "Bewertungen",
+    "rating": "Durchschnittsnote",
+    "fee": "Buchungsgebühr"
+  },
+  "company": {
+    "title": "Angaben zum Unternehmen",
+    "name": "Eingetragenes Unternehmen",
+    "number": "Registrierungsnummer",
+    "country": "Land"
   }
 }

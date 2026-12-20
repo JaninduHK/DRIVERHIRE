@@ -23,8 +23,7 @@ const badgeCls =
 
 /**
  * Paired App Store / Google Play links for the drivers-only mobile app.
- * Always stacked — the only caller is a narrow sidebar column, where two of these
- * side by side would squeeze the labels.
+ * Stacked by default, for narrow sidebars; pass `sm:flex-row` where there is room.
  */
 const StoreBadges = ({ className = '' }) => (
   <div className={`flex flex-col gap-2.5 ${className}`}>

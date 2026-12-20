@@ -1,10 +1,8 @@
 {
   "hero": {
     "badge": "Chi è Car with Driver LK",
-    "title": "Prenotazioni di autisti trasparenti per ogni viaggio in Sri Lanka.",
-    "lead": "Aiutiamo i viaggiatori a conoscere autisti dello Sri Lanka verificati, a confrontare opzioni reali e a concordare prezzi e percorsi chiari prima di atterrare. La nostra missione è semplice: viaggi sicuri, equi e senza stress, sia per i viaggiatori sia per gli autisti locali.",
-    "builtFor": "Pensato per viaggiatori indipendenti e famiglie.",
-    "coverage": "Copertura sui principali percorsi e destinazioni."
+    "title": "Car with Driver LK: il sito per confrontare autisti privati in Sri Lanka",
+    "lead": "Aiutiamo i viaggiatori a conoscere autisti dello Sri Lanka verificati, a confrontare opzioni reali e a concordare prezzi e percorsi chiari prima di atterrare. La nostra missione è semplice: viaggi sicuri, equi e senza stress, sia per i viaggiatori sia per gli autisti locali."
   },
   "pillars": {
     "eyebrow": "Cosa ci rende diversi",
@@ -51,7 +49,7 @@
     },
     "based": {
       "q": "Dove ha sede l'azienda?",
-      "a": "La piattaforma è gestita da un piccolo team con una profonda conoscenza dello Sri Lanka e anni di esperienza nel turismo e nel servizio clienti. La nostra posizione indipendente ci aiuta a restare neutrali, trasparenti ed equi nel supportare sia i viaggiatori sia gli autisti."
+      "a": "Car with Driver LK è gestito da Car With Driver (PVT) Ltd, una società registrata in Sri Lanka (numero di registrazione PV00378014). La piattaforma è gestita da un piccolo team con una profonda conoscenza dello Sri Lanka e anni di esperienza nel turismo e nel servizio clienti. La nostra posizione indipendente ci aiuta a restare neutrali, trasparenti ed equi nel supportare sia i viaggiatori sia gli autisti."
     },
     "money": {
       "q": "Come guadagna Car with Driver LK?",
@@ -81,14 +79,18 @@
   "testimonials": {
     "eyebrow": "Testimonianze",
     "title": "Cosa dicono i viaggiatori di Car with Driver LK",
-    "lead": "Una selezione di esperienze recenti di ospiti che hanno usato la nostra piattaforma per organizzare i loro viaggi in Sri Lanka.",
-    "spain": {
-      "location": "Spagna",
-      "feedback": "«Ogni preventivo corrispondeva al prezzo finale, e l'autista che abbiamo incontrato a Colombo era proprio quello che avevamo prenotato. La documentazione di conferma ci ha dato la sicurezza di esplorare la costa sud senza stress.»"
-    },
-    "india": {
-      "location": "India",
-      "feedback": "«Il nostro itinerario è cambiato due volte e la piattaforma ha gestito subito le modifiche. Avere un team di assistenza sempre pronto ha reso la tratta da Kandy a Ella rilassante e piacevole.»"
-    }
+    "lead": "Recensioni recenti a cinque stelle degli autisti presenti sul nostro sito."
+  },
+  "facts": {
+    "drivers": "Autisti presenti",
+    "reviews": "Recensioni",
+    "rating": "Valutazione media",
+    "fee": "Costo di prenotazione"
+  },
+  "company": {
+    "title": "Dati dell'azienda",
+    "name": "Società registrata",
+    "number": "Numero di registrazione",
+    "country": "Paese"
   }
 }

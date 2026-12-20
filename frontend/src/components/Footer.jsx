@@ -36,7 +36,7 @@ const columns = [
     title: 'help',
     links: [
       { label: 'contactSupport', to: '/contact' },
-      { label: 'safetyPromise', to: '/about' },
+      { label: 'safetyPromise', to: '/about#promises' },
       { label: 'privacyPolicy', to: '/privacy-policy' },
       { label: 'terms', to: '/terms' },
     ],
