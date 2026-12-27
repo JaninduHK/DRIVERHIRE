@@ -66,7 +66,8 @@
     "startFailed": "Impossible de commencer la conversation pour le moment.",
     "vehicleInvalid": "L'identifiant du véhicule est invalide.",
     "vehicleUnavailable": "Ce véhicule n'est pas disponible chez ce chauffeur.",
-    "contactHidden": "Les coordonnées et les liens directs sont masqués pour votre sécurité. Partagez vos projets sans publier de numéros de téléphone, d'e-mails ni d'URL."
+    "contactHidden": "Les coordonnées et les liens directs sont masqués pour votre sécurité. Partagez vos projets sans publier de numéros de téléphone, d'e-mails ni d'URL.",
+    "linksHidden": "Les liens sont masqués pour votre sécurité. Les numéros de téléphone et les e-mails sont autorisés une fois votre réservation confirmée."
   },
   "vehicle": {
     "invalidId": "Identifiant de véhicule invalide.",

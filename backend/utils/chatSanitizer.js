@@ -14,7 +14,13 @@ const VIOLATION_TYPES = {
   URL: 'link',
 };
 
-export const sanitizeMessageContent = (input = '') => {
+/**
+ * @param {string} input
+ * @param {{ allowContact?: boolean }} [options] allowContact: the two people have a
+ *   confirmed booking and already see each other's phone and email on it, so phone
+ *   numbers and emails pass through. Links are hidden either way.
+ */
+export const sanitizeMessageContent = (input = '', { allowContact = false } = {}) => {
   if (typeof input !== 'string') {
     return {
       sanitized: '',
@@ -26,18 +32,21 @@ export const sanitizeMessageContent = (input = '') => {
   let sanitized = input;
   const violations = new Set();
 
-  sanitized = sanitized.replace(PHONE_PATTERN, (match) => {
-    if (countDigits(match) < MIN_PHONE_DIGITS) {
-      return match;
-    }
-    violations.add(VIOLATION_TYPES.PHONE);
-    return '[hidden]';
-  });
+  if (!allowContact) {
+    sanitized = sanitized.replace(PHONE_PATTERN, (match) => {
+      if (countDigits(match) < MIN_PHONE_DIGITS) {
+        return match;
+      }
+      violations.add(VIOLATION_TYPES.PHONE);
+      // The pattern also takes the spaces after the number; keep them.
+      return `[hidden]${match.match(/\s*$/)[0]}`;
+    });
 
-  sanitized = sanitized.replace(EMAIL_PATTERN, () => {
-    violations.add(VIOLATION_TYPES.EMAIL);
-    return '[hidden]';
-  });
+    sanitized = sanitized.replace(EMAIL_PATTERN, () => {
+      violations.add(VIOLATION_TYPES.EMAIL);
+      return '[hidden]';
+    });
+  }
 
   sanitized = sanitized.replace(URL_PATTERN, () => {
     violations.add(VIOLATION_TYPES.URL);
@@ -48,7 +57,9 @@ export const sanitizeMessageContent = (input = '') => {
 
   const warning =
     violationList.length > 0
-      ? 'Contact details and direct links are hidden for safety. Share plans without posting phone numbers, emails, or URLs.'
+      ? allowContact
+        ? 'Links are hidden for safety. Phone numbers and emails are fine once your booking is confirmed.'
+        : 'Contact details and direct links are hidden for safety. Share plans without posting phone numbers, emails, or URLs.'
       : '';
 
   return {

@@ -38,9 +38,14 @@ const LABELS = { phone: 'a phone number', email: 'an email address', link: 'a li
  * sharing contact details to avoid commission as a serious breach that can mean
  * removal without a prior warning.
  */
-export const contactWarningMessage = (input = '') => {
-  const found = detectContactDetails(input);
+export const contactWarningMessage = (input = '', { allowContact = false } = {}) => {
+  // allowContact: the chat has a confirmed booking, so phone numbers and emails go
+  // through (driver terms clause 2.4) and only links are hidden.
+  const found = detectContactDetails(input).filter((kind) => !allowContact || kind === 'link');
   if (found.length === 0) return '';
+  if (allowContact) {
+    return 'Links are hidden from the traveller automatically. Phone numbers and emails are fine now that the booking is confirmed.';
+  }
   const what = found.map((k) => LABELS[k]).join(' and ');
   return `This looks like ${what}. It will be hidden from the traveller automatically, and sharing contact details to avoid commission is a serious breach of the driver terms — your account can be suspended or removed.`;
 };

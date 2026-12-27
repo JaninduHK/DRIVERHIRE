@@ -31,6 +31,7 @@ import {
 import { fetchDriverVehicles } from '../services/driverApi.js';
 import { DashboardSidebar, DriverDrawer, MobileHeader, Sheet } from '../components/dashboard/mobile.jsx';
 import ContactWarning from '../components/ContactWarning.jsx';
+import { contactWarningMessage } from '../lib/contactWarning.js';
 import { Avatar } from '../components/dashboard/primitives.jsx';
 import BookingDetailsModal from '../components/BookingDetailsModal.jsx';
 import { clearStoredToken, getStoredUser } from '../services/authToken.js';
@@ -175,6 +176,8 @@ const DriverMessages = () => {
           booking: data?.booking || null,
           locked: Boolean(data?.locked),
           lockMessage: data?.lockMessage || '',
+          // Confirmed booking with this traveller: phone numbers and emails go through.
+          contactAllowed: Boolean(data?.contactAllowed),
         });
         // Keep the inbox badge in step with what the thread just reported.
         setConversationsState((prev) => ({
@@ -699,7 +702,10 @@ const DriverMessages = () => {
                   </button>
                 </form>
                 )}
-                  <ContactWarning value={composerValue} />
+                  <ContactWarning
+                    value={composerValue}
+                    messageFor={(value) => contactWarningMessage(value, { allowContact: Boolean(messagesState.contactAllowed) })}
+                  />
               </div>
             </div>
           </div>
@@ -859,7 +865,10 @@ const DriverMessages = () => {
                       {sendingMessage ? 'Sending…' : 'Send'}
                     </button>
                   </form>
-                  <ContactWarning value={composerValue} />
+                  <ContactWarning
+                    value={composerValue}
+                    messageFor={(value) => contactWarningMessage(value, { allowContact: Boolean(messagesState.contactAllowed) })}
+                  />
                   </>
                   )}
                 </div>

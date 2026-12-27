@@ -66,7 +66,8 @@
     "startFailed": "Unable to start conversation right now.",
     "vehicleInvalid": "Vehicle identifier is invalid.",
     "vehicleUnavailable": "Vehicle not available for this driver.",
-    "contactHidden": "Contact details and direct links are hidden for safety. Share plans without posting phone numbers, emails, or URLs."
+    "contactHidden": "Contact details and direct links are hidden for safety. Share plans without posting phone numbers, emails, or URLs.",
+    "linksHidden": "Links are hidden for safety. Phone numbers and emails are fine once your booking is confirmed."
   },
   "vehicle": {
     "invalidId": "Invalid vehicle identifier provided",

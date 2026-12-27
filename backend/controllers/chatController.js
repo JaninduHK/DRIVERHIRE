@@ -20,7 +20,7 @@ import { observeDriverSend } from '../services/abuseSignals.js';
 import { notifyUser } from '../services/expoPushService.js';
 import { mapAssetUrls, buildAssetUrl } from '../utils/assetUtils.js';
 import { normalizeOfferInclusions } from '../utils/offerInclusions.js';
-import { travellerSnapshotFor } from '../utils/travellerContact.js';
+import { travellerSnapshotFor, haveConfirmedBooking } from '../utils/travellerContact.js';
 import { attachOfferAssurances } from '../utils/offerAssurances.js';
 
 const isValidObjectId = (value) => mongoose.Types.ObjectId.isValid(value);
@@ -148,7 +148,7 @@ const pushDriverAboutMessage = ({ driverId, travellerId, conversationId, content
     .select('name')
     .lean()
     .then((traveller) =>
-      notifyUser(String(driverId), {
+      notifyUser(String(driverId?._id ?? driverId), {
         title: traveller?.name || 'New message',
         body: String(content || '').trim().slice(0, 140),
         data: { type: 'message', conversationId: String(conversationId) },
@@ -492,6 +492,8 @@ export const fetchMessages = async (req, res) => {
     await markConversationAsRead(conversation, req.user.id);
 
     const booking = await findConversationBooking(conversation, req.user);
+    // Phone numbers and emails go through in this chat (links never do).
+    const contactAllowed = await haveConfirmedBooking(conversation.driver, conversation.traveler);
 
     // Drivers only: travellers are never locked out of a thread.
     const isDriver = conversation.driver.toString() === req.user.id;
@@ -512,6 +514,7 @@ export const fetchMessages = async (req, res) => {
             : conversation.traveler.toString(),
       }),
       booking,
+      contactAllowed,
       locked: Boolean(locked),
       lockReason: locked?.code || null,
       lockMessage: locked?.message || null,

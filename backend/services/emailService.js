@@ -1533,9 +1533,10 @@ export const sendBookingRequestConfirmationEmail = async ({
 
 // The driver's notice of a new booking. A booking made from the driver's own
 // offer arrives already confirmed, so it is announced as a booking (not a
-// request) and carries the traveller's contact details. A direct booking is
-// still a request the driver has to accept, and until they do the traveller's
-// contact details stay out of the email (see utils/travellerContact.js).
+// request). A direct booking is still a request the driver has to accept. The
+// traveller's contact details never go in this email: once the booking is
+// confirmed the driver sees them on the booking in the app and driver portal
+// (see utils/travellerContact.js).
 export const sendBookingRequestAlertEmail = async ({ driver, traveler, booking, vehicle }) => {
   if (!driver?.email) {
     return;
@@ -1560,10 +1561,8 @@ export const sendBookingRequestAlertEmail = async ({ driver, traveler, booking, 
       `<strong>Dates:</strong> ${dates}`,
       `<strong>Travellers:</strong> ${escapeHtml(passengerSummary(booking) || 'Not provided')}`,
       `<strong>${confirmed ? 'Total' : 'Estimated total'}:</strong> ${total}`,
-      confirmed && traveler?.email ? `<strong>Traveller email:</strong> ${escapeHtml(traveler.email)}` : null,
-      confirmed && traveler?.phoneNumber ? `<strong>Traveller phone:</strong> ${escapeHtml(traveler.phoneNumber)}` : null,
       confirmed
-        ? 'Open your driver portal to see the trip details and message the traveller.'
+        ? "Open the booking in the driver app or driver portal to see the trip details and the traveller's contact details, or to message them."
         : "Reply in your driver portal to accept, reject, or ask follow-up questions. The traveller's contact details are shared once the booking is confirmed.",
     ],
     action: {
@@ -1572,15 +1571,10 @@ export const sendBookingRequestAlertEmail = async ({ driver, traveler, booking, 
     },
   });
 
-  const contactText = confirmed
-    ? `${traveler?.email ? `\nTraveller email: ${traveler.email}` : ''}${
-        traveler?.phoneNumber ? `\nTraveller phone: ${traveler.phoneNumber}` : ''
-      }`
-    : '';
   const text = `Hi ${driver.name || 'there'},\n\n${travelerName} ${
     confirmed ? 'accepted your offer and booked' : 'requested'
-  } ${vehicleModel}.${confirmed ? ' The booking is confirmed.' : ''}\nDates: ${dates}\nTravellers: ${passengerSummary(booking) || 'Not provided'}\nTotal: ${total}${contactText}\n\nOpen your driver portal to ${
-    confirmed ? 'see the trip details' : 'respond'
+  } ${vehicleModel}.${confirmed ? ' The booking is confirmed.' : ''}\nDates: ${dates}\nTravellers: ${passengerSummary(booking) || 'Not provided'}\nTotal: ${total}\n\nOpen the booking in the driver app or driver portal to ${
+    confirmed ? "see the trip details and the traveller's contact details" : 'respond'
   }.`;
 
   await sendEmail({

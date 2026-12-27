@@ -66,7 +66,8 @@
     "startFailed": "Das Gespräch kann gerade nicht begonnen werden.",
     "vehicleInvalid": "Die Fahrzeugkennung ist ungültig.",
     "vehicleUnavailable": "Dieses Fahrzeug ist bei diesem Fahrer nicht verfügbar.",
-    "contactHidden": "Kontaktdaten und direkte Links werden zu Ihrer Sicherheit ausgeblendet. Teilen Sie Ihre Pläne, ohne Telefonnummern, E-Mail-Adressen oder URLs zu posten."
+    "contactHidden": "Kontaktdaten und direkte Links werden zu Ihrer Sicherheit ausgeblendet. Teilen Sie Ihre Pläne, ohne Telefonnummern, E-Mail-Adressen oder URLs zu posten.",
+    "linksHidden": "Links werden zu Ihrer Sicherheit ausgeblendet. Telefonnummern und E-Mail-Adressen sind erlaubt, sobald Ihre Buchung bestätigt ist."
   },
   "vehicle": {
     "invalidId": "Ungültige Fahrzeugkennung.",

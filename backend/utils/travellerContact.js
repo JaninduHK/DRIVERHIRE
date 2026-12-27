@@ -1,4 +1,4 @@
-import { BOOKING_STATUS } from '../models/Booking.js';
+import Booking, { BOOKING_STATUS } from '../models/Booking.js';
 import { USER_ROLES } from '../models/User.js';
 
 /**
@@ -21,4 +21,24 @@ export const travellerSnapshotFor = (booking, viewer) => {
   return { fullName: traveler.fullName };
 };
 
-export default { canDriverSeeTravellerContact, travellerSnapshotFor };
+const idOf = (value) => value?._id ?? value;
+
+/**
+ * True when this driver and traveller have a confirmed booking. They then see each
+ * other's phone and email on the booking, so chat lets those through as well.
+ */
+export const haveConfirmedBooking = async (driver, traveller) => {
+  const driverId = idOf(driver);
+  const travellerId = idOf(traveller);
+  if (!driverId || !travellerId) {
+    return false;
+  }
+  const found = await Booking.exists({
+    driver: driverId,
+    travelerUser: travellerId,
+    status: BOOKING_STATUS.CONFIRMED,
+  });
+  return Boolean(found);
+};
+
+export default { canDriverSeeTravellerContact, travellerSnapshotFor, haveConfirmedBooking };

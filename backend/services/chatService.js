@@ -3,6 +3,7 @@ import ChatMessage from '../models/ChatMessage.js';
 import ChatConversation from '../models/ChatConversation.js';
 import { EMAIL_PREFERENCES, USER_ROLES } from '../models/User.js';
 import { sanitizeMessageContent } from '../utils/chatSanitizer.js';
+import { haveConfirmedBooking } from '../utils/travellerContact.js';
 import { fingerprintMessage } from '../utils/messageFingerprint.js';
 import { sendConversationNotificationEmail } from './emailService.js';
 import buildAppUrl from '../utils/url.js';
@@ -136,11 +137,17 @@ const queueConversationNotification = (conversation, senderRole, message, offerT
     return;
   }
 
-  conversation
+  // Load a separate copy. Populating the caller's document in place replaced its
+  // driver/traveler ids with user objects while the caller was still using them,
+  // so pushes after createChatMessage went to "[object]" and failed.
+  ChatConversation.findById(conversation._id)
     .populate(participantFields)
-    .then(() => {
-      const traveler = toParticipant(conversation.traveler);
-      const driver = toParticipant(conversation.driver);
+    .then((populated) => {
+      if (!populated) {
+        return;
+      }
+      const traveler = toParticipant(populated.traveler);
+      const driver = toParticipant(populated.driver);
 
       if (!traveler || !driver) {
         return;
@@ -169,7 +176,7 @@ const queueConversationNotification = (conversation, senderRole, message, offerT
         isOffer,
         offerPrice: isOffer ? message.offer?.totalPrice : undefined,
         conversationUrl,
-        vehicleModel: conversation.vehicle?.model,
+        vehicleModel: populated.vehicle?.model,
         // Travellers can answer straight from their inbox; drivers reply in the portal/app.
         replyTo: recipient.id === traveler.id ? buildReplyAddress(conversation._id) : null,
       });
@@ -205,7 +212,10 @@ export const createChatMessage = async ({
   emailMessageId,
   skipNotification = false,
 }) => {
-  const { sanitized, violations, warning } = sanitizeMessageContent(content);
+  // Plain messages in a chat with a confirmed booking may carry phone and email.
+  const allowContact =
+    type === 'text' && (await haveConfirmedBooking(conversation.driver, conversation.traveler));
+  const { sanitized, violations, warning } = sanitizeMessageContent(content, { allowContact });
 
   let offerToken;
   let offerViewTokenHash;
