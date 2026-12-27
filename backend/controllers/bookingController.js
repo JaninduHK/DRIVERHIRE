@@ -7,6 +7,7 @@ import ChatMessage from '../models/ChatMessage.js';
 import { closeBriefsForBooking, reopenBriefsForBooking } from '../utils/briefClosure.js';
 import { USER_ROLES } from '../models/User.js';
 import { sendBookingStatusUpdateEmail } from '../services/emailService.js';
+import { notifyUser } from '../services/expoPushService.js';
 import { travellerSnapshotFor } from '../utils/travellerContact.js';
 import { buildAssetUrl, mapAssetUrls } from '../utils/assetUtils.js';
 import { declineOffersOverlappingBooking } from '../utils/overlappingOffers.js';
@@ -401,6 +402,18 @@ export const driverRespondToBooking = async (req, res) => {
         status: booking.status,
         note,
       }).catch((error) => console.warn('Traveler booking status email failed:', error));
+    }
+
+    // Traveller app push (best effort).
+    if (booking.travelerUser) {
+      notifyUser(booking.travelerUser.toString(), {
+        title: normalizedAction === 'accept' ? 'Booking confirmed' : 'Booking declined',
+        body:
+          normalizedAction === 'accept'
+            ? `${req.user.name || 'Your driver'} confirmed your trip.`
+            : `${req.user.name || 'Your driver'} can't take this trip. Ask other drivers for quotes.`,
+        data: { type: 'booking', bookingId: booking.id.toString() },
+      });
     }
 
     return res.json({ booking: shapeBooking(hydrated, null, req) });

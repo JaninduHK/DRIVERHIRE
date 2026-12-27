@@ -4,6 +4,7 @@ import ChatConversation from '../models/ChatConversation.js';
 import ChatMessage from '../models/ChatMessage.js';
 import Vehicle, { VEHICLE_STATUS } from '../models/Vehicle.js';
 import User from '../models/User.js';
+import Review, { REVIEW_STATUS } from '../models/Review.js';
 import { DRIVER_STATUS, USER_ROLES, LICENSE_TYPES, LICENSE_STATUS } from '../models/User.js';
 import {
   getSetting,
@@ -16,13 +17,13 @@ import { checkMessagingSuspension } from '../utils/messagingSuspension.js';
 import { observeDriverSend } from '../services/abuseSignals.js';
 import { sendBriefAlertEmail, sendQuoteRequestReceivedEmail } from '../services/emailService.js';
 import { buildEmailPreferencesUrl, sendOfferArrivalEmail } from '../services/quoteFollowUpService.js';
-import { sendExpoPushNotifications } from '../services/expoPushService.js';
+import { sendExpoPushNotifications, notifyUser } from '../services/expoPushService.js';
 import { expiredBefore } from '../services/briefExpiryService.js';
 import { sendRedditLead } from '../services/redditConversionsService.js';
 import { sanitizeMessageContent } from '../utils/chatSanitizer.js';
 import { offerExpiresAt } from '../utils/offerExpiry.js';
 import { hasVehicleDateConflict, VEHICLE_UNAVAILABLE_MESSAGE } from '../utils/vehicleAvailability.js';
-import { mapAssetUrls } from '../utils/assetUtils.js';
+import { buildAssetUrl, mapAssetUrls } from '../utils/assetUtils.js';
 import { normalizeOfferInclusions } from '../utils/offerInclusions.js';
 
 const isValidObjectId = (value) => mongoose.Types.ObjectId.isValid(value);
@@ -353,6 +354,104 @@ export const listTravelerBriefs = async (req, res) => {
   } catch (error) {
     console.error('List traveler briefs error:', error);
     return res.status(500).json({ message: 'Unable to load your tour briefs.' });
+  }
+};
+
+// Traveller app: every offer on one of the traveller's own requests, so they
+// can compare them side by side. Offer details come from the chat message.
+export const listBriefOffers = async (req, res) => {
+  if (req.user.role !== USER_ROLES.GUEST) {
+    return res.status(403).json({ message: 'Only travellers can view offers on their requests.' });
+  }
+  const { briefId } = req.params;
+  if (!isValidObjectId(briefId)) {
+    return res.status(400).json({ message: 'Invalid brief identifier.' });
+  }
+
+  try {
+    const brief = await TourBrief.findById(briefId);
+    if (!brief || brief.traveler?.toString() !== req.user.id) {
+      return res.status(404).json({ message: 'Request not found.' });
+    }
+
+    const responses = Array.isArray(brief.responses) ? brief.responses : [];
+    const messageIds = responses.map((r) => r.message).filter(Boolean);
+    const driverIds = [...new Set(responses.map((r) => r.driver?.toString()).filter(Boolean))].map(
+      (id) => new mongoose.Types.ObjectId(id)
+    );
+
+    const [messages, drivers, stats] = await Promise.all([
+      ChatMessage.find({ _id: { $in: messageIds } })
+        .populate('offer.vehicle', 'id model year seats pricePerDay images')
+        .lean(),
+      User.find({ _id: { $in: driverIds } }).select('name profilePhoto licenseType experienceYears').lean(),
+      driverIds.length
+        ? Review.aggregate([
+            { $match: { driver: { $in: driverIds }, status: REVIEW_STATUS.APPROVED } },
+            { $group: { _id: '$driver', averageRating: { $avg: '$rating' }, reviewCount: { $sum: 1 } } },
+          ])
+        : [],
+    ]);
+
+    const messageMap = new Map(messages.map((m) => [m._id.toString(), m]));
+    const driverMap = new Map(drivers.map((d) => [d._id.toString(), d]));
+    const statsMap = new Map(stats.map((e) => [e._id.toString(), e]));
+    const now = Date.now();
+
+    const offers = responses
+      .map((response) => {
+        const message = messageMap.get(response.message?.toString());
+        const offer = message?.offer;
+        if (!offer) return null;
+        const driverId = response.driver?.toString();
+        const driver = driverMap.get(driverId) || {};
+        const stat = statsMap.get(driverId);
+        const vehicle = offer.vehicle && typeof offer.vehicle === 'object' ? offer.vehicle : null;
+        const expired =
+          offer.status === 'pending' && offer.expiresAt && new Date(offer.expiresAt).getTime() < now;
+        return {
+          messageId: message._id.toString(),
+          conversationId: response.conversation?.toString() || message.conversation?.toString() || null,
+          sentAt: response.createdAt || message.createdAt,
+          note: response.note || '',
+          driver: {
+            id: driverId,
+            name: driver.name || 'Driver',
+            profilePhoto: driver.profilePhoto ? buildAssetUrl(driver.profilePhoto, req) : null,
+            licenseType: driver.licenseType || null,
+            experienceYears: driver.experienceYears ?? null,
+            reviewScore: stat?.averageRating ? Math.round(Math.min(5, stat.averageRating) * 10) / 10 : null,
+            reviewCount: stat?.reviewCount || 0,
+          },
+          vehicle: vehicle
+            ? {
+                id: vehicle._id.toString(),
+                model: vehicle.model,
+                year: vehicle.year ?? null,
+                seats: vehicle.seats ?? null,
+                images: mapAssetUrls(vehicle.images || [], req),
+              }
+            : null,
+          offer: {
+            startDate: offer.startDate,
+            endDate: offer.endDate,
+            totalPrice: offer.totalPrice,
+            totalKms: offer.totalKms,
+            pricePerExtraKm: offer.pricePerExtraKm,
+            currency: offer.currency || 'USD',
+            status: expired ? 'expired' : offer.status,
+            expiresAt: offer.expiresAt || null,
+            inclusions: offer.inclusions || null,
+            discount: offer.discount || null,
+          },
+        };
+      })
+      .filter(Boolean);
+
+    return res.json({ brief: toPlainBrief(brief, req.user.id), offers });
+  } catch (error) {
+    console.error('List brief offers error:', error);
+    return res.status(500).json({ message: 'Unable to load offers right now.' });
   }
 };
 
@@ -703,6 +802,13 @@ Total: $${normalizedPrice.toFixed(0)} (includes ${normalizedKms} km)`;
     await brief.save();
 
     sendOfferArrivalEmail({ brief, messageId: message._id, conversationId: conversation._id, note: storedNote });
+
+    // Traveller app push (best effort; only travellers with the app have tokens).
+    notifyUser(String(brief.traveler?._id || brief.traveler), {
+      title: `New offer from ${req.user.name || 'a driver'}`,
+      body: `$${Math.round(normalizedPrice)} for ${brief.startLocation} to ${brief.endLocation}. Tap to compare.`,
+      data: { type: 'offer', conversationId: conversation.id.toString(), briefId: brief.id.toString() },
+    });
 
     // Observation only — brief responses are the one way a driver reaches a new
     // traveller, so this is the blast vector worth measuring.

@@ -16,6 +16,7 @@ import {
   updateLanguage,
 } from '../controllers/authController.js';
 import { authenticate } from '../middleware/authMiddleware.js';
+import { registerPushToken, unregisterPushToken } from '../controllers/driverController.js';
 import { conditionalProfileUpload, conditionalDriverRegistrationUpload } from '../middleware/cloudinaryUpload.js';
 import { USER_ROLES, LICENSE_TYPES } from '../models/User.js';
 
@@ -139,6 +140,10 @@ router.put(
   ],
   updatePassword
 );
+
+// Push tokens for any signed-in user (the traveller app; drivers use /driver/push-token).
+router.post('/push-token', authenticate, [body('token').isString().trim().notEmpty()], registerPushToken);
+router.delete('/push-token', authenticate, [body('token').isString().trim().notEmpty()], unregisterPushToken);
 
 router.delete(
   '/account',

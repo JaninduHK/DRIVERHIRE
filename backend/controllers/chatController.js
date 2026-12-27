@@ -115,7 +115,9 @@ const shapeDriverParticipant = (driverDoc, req) => {
 
 const mapConversationResponse = (conversation, currentUserId) => {
   const view = conversation.toJSON();
-  const isTraveler = view.traveler?.toString?.() === currentUserId;
+  // traveler may be populated (an object), so compare its id, not the object.
+  const travelerId = (view.traveler?._id || view.traveler?.id || view.traveler)?.toString?.();
+  const isTraveler = travelerId === currentUserId;
   return {
     id: view.id,
     traveler: view.traveler,
@@ -766,6 +768,13 @@ export const sendOffer = async (req, res) => {
       .lean();
     withVehicleImageUrls(response.offer, req);
     await attachOfferAssurances([response], conversation.driver);
+
+    // Traveller app: tell them an offer arrived (best effort).
+    notifyUser(conversation.traveler.toString(), {
+      title: `New offer from ${response?.sender?.name || 'a driver'}`,
+      body: `$${Math.round(normalizedTotalPrice)} for your trip. Tap to compare.`,
+      data: { type: 'offer', conversationId: conversation.id.toString() },
+    });
 
     return res.status(201).json({
       message: withReadReceipts([response], {

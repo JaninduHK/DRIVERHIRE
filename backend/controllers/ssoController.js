@@ -5,6 +5,7 @@ import { generateAccessToken } from '../utils/jwt.js';
 import getAsgardeoConfig from '../utils/asgardeoClient.js';
 import { putStateEntry, takeStateEntry, putExchangeEntry, takeExchangeEntry } from '../utils/ssoStateStore.js';
 import { sendRedditSignUp } from '../services/redditConversionsService.js';
+import { issueRefreshToken } from '../utils/refreshToken.js';
 
 const STATE_TTL_MS = 5 * 60 * 1000;
 const EXCHANGE_TTL_MS = 60 * 1000;
@@ -35,7 +36,24 @@ export const displayNameFromClaims = (claims = {}) => {
 
 const buildFrontendUrl = (path) => new URL(path, process.env.CLIENT_ORIGIN);
 
-const redirectWithError = (res, code) => {
+// The traveller mobile app signs in through the same Asgardeo round-trip, then
+// gets the exchange code on its own URL scheme instead of the website. The app
+// sends an S256 challenge of a secret it keeps (PKCE between app and server),
+// so another app that grabs the redirect can't redeem the code.
+export const APP_SSO_REDIRECT = process.env.TRAVELLER_APP_SSO_REDIRECT || 'lkcarwithdriver://auth';
+const isPkceChallenge = (value) => typeof value === 'string' && /^[A-Za-z0-9_-]{43}$/.test(value);
+const base64UrlSha256 = (value) => crypto.createHash('sha256').update(value).digest('base64url');
+
+const redirectAppWithError = (res, code) => {
+  const url = new URL(APP_SSO_REDIRECT);
+  url.searchParams.set('error', code);
+  return res.redirect(url.href);
+};
+
+const redirectWithError = (res, code, stored = null) => {
+  if (stored?.appChallenge) {
+    return redirectAppWithError(res, code);
+  }
   // There's no /traveller/sign-in landing page anymore — /auth/callback
   // handles both the success (?xc=) and failure (?error=) outcomes of the
   // Asgardeo round-trip.
@@ -61,7 +79,19 @@ export const ssoLogin = async (req, res) => {
     const state = client.randomState();
 
     // Remember the page language (?lang=de) so a new traveller's emails start in it.
-    putStateEntry(state, { codeVerifier, lang: SSO_UI_LOCALES[req.query?.lang] ? req.query.lang : null }, STATE_TTL_MS);
+    const isApp = req.query?.client === 'app';
+    if (isApp && !isPkceChallenge(req.query?.code_challenge)) {
+      return res.status(400).json({ message: 'A code challenge is required for app sign-in' });
+    }
+    putStateEntry(
+      state,
+      {
+        codeVerifier,
+        lang: SSO_UI_LOCALES[req.query?.lang] ? req.query.lang : null,
+        appChallenge: isApp ? req.query.code_challenge : null,
+      },
+      STATE_TTL_MS
+    );
 
     // ?lang=de from a translated page: ask Asgardeo for its sign-in pages in that
     // language (it falls back to English for any it does not support).
@@ -84,6 +114,7 @@ export const ssoLogin = async (req, res) => {
 };
 
 export const ssoCallback = async (req, res) => {
+  let stored = null;
   try {
     const config = await getAsgardeoConfig();
     const { state } = req.query;
@@ -92,7 +123,7 @@ export const ssoCallback = async (req, res) => {
       return redirectWithError(res, 'missing_state');
     }
 
-    const stored = takeStateEntry(state);
+    stored = takeStateEntry(state);
     if (!stored) {
       return redirectWithError(res, 'expired_state');
     }
@@ -107,10 +138,10 @@ export const ssoCallback = async (req, res) => {
     const email = claims?.email;
 
     if (!email) {
-      return redirectWithError(res, 'missing_email');
+      return redirectWithError(res, 'missing_email', stored);
     }
     if (claims.email_verified === false) {
-      return redirectWithError(res, 'email_not_verified');
+      return redirectWithError(res, 'email_not_verified', stored);
     }
 
     const normalizedEmail = email.toLowerCase();
@@ -119,7 +150,7 @@ export const ssoCallback = async (req, res) => {
     if (user && user.role !== USER_ROLES.GUEST) {
       // Don't let an SSO login hijack an existing driver/admin account —
       // same guard already used for Google/Facebook in authController.js.
-      return redirectWithError(res, 'account_role_conflict');
+      return redirectWithError(res, 'account_role_conflict', stored);
     }
 
     const claimedName = displayNameFromClaims(claims);
@@ -166,6 +197,20 @@ export const ssoCallback = async (req, res) => {
 
     const token = generateAccessToken(user);
     const exchangeCode = crypto.randomBytes(32).toString('hex');
+
+    if (stored.appChallenge) {
+      // The app keeps travellers signed in with a refresh token, like the driver app.
+      const refreshToken = await issueRefreshToken(user);
+      putExchangeEntry(
+        exchangeCode,
+        { token, refreshToken, user: user.toJSON(), appChallenge: stored.appChallenge },
+        EXCHANGE_TTL_MS
+      );
+      const appUrl = new URL(APP_SSO_REDIRECT);
+      appUrl.searchParams.set('xc', exchangeCode);
+      return res.redirect(appUrl.href);
+    }
+
     putExchangeEntry(exchangeCode, { token, user: user.toJSON() }, EXCHANGE_TTL_MS);
 
     const redirectUrl = buildFrontendUrl('/auth/callback');
@@ -173,7 +218,7 @@ export const ssoCallback = async (req, res) => {
     return res.redirect(redirectUrl.href);
   } catch (error) {
     console.error('SSO callback error:', error);
-    return redirectWithError(res, 'sso_failed');
+    return redirectWithError(res, 'sso_failed', stored);
   }
 };
 
@@ -187,6 +232,14 @@ export const ssoExchange = (req, res) => {
   const entry = takeExchangeEntry(code);
   if (!entry) {
     return res.status(400).json({ message: 'Exchange code is invalid or expired' });
+  }
+
+  if (entry.appChallenge) {
+    const verifier = req.body?.code_verifier;
+    if (typeof verifier !== 'string' || base64UrlSha256(verifier) !== entry.appChallenge) {
+      return res.status(400).json({ message: 'Exchange code is invalid or expired' });
+    }
+    return res.json({ token: entry.token, refreshToken: entry.refreshToken, user: entry.user });
   }
 
   return res.json({ token: entry.token, user: entry.user });
