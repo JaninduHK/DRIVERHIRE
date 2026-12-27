@@ -90,6 +90,8 @@ export default [
   route('trip-cost-calculator', 'routes/trip-cost-calculator.jsx'),
   route('privacy-policy', 'routes/privacy-policy.jsx'),
   route('terms', 'routes/terms.jsx'),
+  // Linked from the Play Store listing (English only).
+  route('delete-account', 'routes/delete-account.jsx'),
 
   ...localizedRoutes,
 
