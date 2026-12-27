@@ -142,6 +142,20 @@ const markConversationAsRead = async (conversation, userId) => {
   await conversation.save();
 };
 
+// Push the driver about a traveller's message (best effort, never blocks the request).
+const pushDriverAboutMessage = ({ driverId, travellerId, conversationId, content }) =>
+  User.findById(travellerId)
+    .select('name')
+    .lean()
+    .then((traveller) =>
+      notifyUser(String(driverId), {
+        title: traveller?.name || 'New message',
+        body: String(content || '').trim().slice(0, 140),
+        data: { type: 'message', conversationId: String(conversationId) },
+      })
+    )
+    .catch((error) => console.error('Driver message push error:', error.message));
+
 export const startConversation = async (req, res) => {
   const { driverId, vehicleId, message: initialMessage } = req.body || {};
 
@@ -204,6 +218,12 @@ export const startConversation = async (req, res) => {
           senderRole: USER_ROLES.GUEST,
           content: initialMessage,
         });
+        pushDriverAboutMessage({
+          driverId: driver.id,
+          travellerId: req.user.id,
+          conversationId: existingConversation._id,
+          content: initialMessage,
+        });
       }
 
       return res.status(200).json({
@@ -237,6 +257,12 @@ export const startConversation = async (req, res) => {
         conversation,
         senderId: req.user.id,
         senderRole: USER_ROLES.GUEST,
+        content: initialMessage,
+      });
+      pushDriverAboutMessage({
+        driverId: driver.id,
+        travellerId: req.user.id,
+        conversationId: conversation._id,
         content: initialMessage,
       });
     } else {
@@ -840,6 +866,12 @@ export const declineOffer = async (req, res) => {
       conversation,
       senderId: req.user.id,
       senderRole: USER_ROLES.GUEST,
+      content,
+    });
+    pushDriverAboutMessage({
+      driverId: conversation.driver,
+      travellerId: req.user.id,
+      conversationId: conversation._id,
       content,
     });
 
